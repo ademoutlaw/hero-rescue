@@ -1,0 +1,10 @@
+{
+	"compilerOptions": {
+		"allowJs": true,
+		"checkJs": true,
+		"rootDir": ".",
+		"outDir": "./dist",
+		"noEmit": false
+	},
+	"include": ["src/**/*", "types.d.ts"]
+}

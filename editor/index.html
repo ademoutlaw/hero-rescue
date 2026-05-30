@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Lit Editor</title>
+  <link rel="stylesheet" href="./app/styles/main.css">
+</head>
+
+<body>
+  <div>
+    <app-header></app-header>
+    <div class="container">
+      <div class="main">
+        <h2>Main Content</h2>
+        <div class="main-container">
+          <div class="main-inner-container">
+
+            <canvas id="main-canvas" width="400" height="300" style="border:1px solid #000000;"></canvas>
+          </div>
+        </div>
+      </div>
+      <div class="control-panel">
+        <h2>Control Panel</h2>
+        <div class="control-panel-container">
+          <div class="editor-panel">
+
+            <app-editors-manager></app-editors-manager>
+          </div>
+          <div class="assets-collection" id="assets-collection">
+            <h2>Assets Collection</h2>
+            <canvas id="assets-canvas" width="400" height="150" style="border:1px solid #000000;"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <div hidden>
+    <img src="../img/captin.png" id="captin-img" alt="Captin">
+    <img src="../img/tower-background.png" id="tower-background-img" alt="Tower Background">
+    <img src="../img/princess.png" id="princess-img" alt="Princess">
+    <img src="../img/platform.png" id="platform-img" alt="Platform">
+    <img src="../img/circle2.png" id="circle2-img" alt="Circle 2">
+  </div>
+
+  <script type="module" src="./main.js"></script>
+</body>
+
+</html>

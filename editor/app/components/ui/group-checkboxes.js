@@ -4,9 +4,9 @@ import { live } from 'https://esm.sh/lit/directives/live.js';
 
 export class GroupCheckboxes extends LitElement {
 	static properties = {
-		// Structure: { color: ["red", "green"], shape: ["square", "circle"] }
 		checkboxes: { type: Object },
-		// Structure: { color: "red", shape: "square" }
+		labels: { type: Object },
+		disabled: { type: Array },
 	};
 
 	static styles = css`
@@ -34,6 +34,11 @@ export class GroupCheckboxes extends LitElement {
 			color: white;
 		}
 	`;
+	constructor() {
+		super();
+		this.disabled = [];
+		this.labels = {};
+	}
 
 	_handleChange(key, e) {
 		const newValue = e.target.checked;
@@ -49,25 +54,40 @@ export class GroupCheckboxes extends LitElement {
 			}),
 		);
 	}
+	formatAttributes() {
+		const keys = Object.keys(this.checkboxes);
+		const checkboxes = {};
+		const disabledSet = new Set([...this.disabled]);
+		for (const key of keys) {
+			const value = this.checkboxes[key];
+			const disabled = disabledSet.has(key);
+			checkboxes[key] = { value, disabled, label: this.labels[key] || key, key: key + value + disabled };
+		}
+		return { keys, checkboxes };
+	}
 
 	render() {
 		if (!this.checkboxes) return html``;
 
-		// Convert the keys of the map into an iterable array (e.g., ["color", "shape"])
-		const optionKeys = Object.keys(this.checkboxes);
+		const { keys, checkboxes } = this.formatAttributes();
 
 		return html`
 			<div class="inspector-group">
 				${repeat(
-					optionKeys,
-					(key) => key + this.checkboxes[key], // Key tracking function
+					keys,
+					(key) => checkboxes[key].key, // Key tracking function
 					(key) => {
-						const value = this.checkboxes[key] || false;
+						const { value, disabled, label } = checkboxes[key];
 						// const currentValue = this.checkboxesValues[key];
 						return html`
 							<div class="select-field">
-								<input type="checkbox" id="${key}" ?checked="${value}" @change="${(e) => this._handleChange(key, e)}" />
-								<label for="${key}">${key}</label>
+								<input
+									type="checkbox"
+									id="${key}"
+									?disabled="${disabled}"
+									?checked="${value}"
+									@change="${(e) => this._handleChange(key, e)}" />
+								<label for="${key}">${label}</label>
 							</div>
 						`;
 					},

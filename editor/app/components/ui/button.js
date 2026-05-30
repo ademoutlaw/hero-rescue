@@ -17,6 +17,10 @@ export class CustomButton extends LitElement {
 			transition: opacity 0.3s ease;
 		}
 
+		button:disabled {
+			opacity: 0.6;
+			cursor: not-allowed;
+		}
 		button:hover {
 			opacity: 0.6;
 		}
@@ -32,11 +36,12 @@ export class CustomButton extends LitElement {
 	`;
 	static properties = {
 		active: { type: Boolean },
+		disabled: { type: Boolean },
 	};
 
 	render() {
 		return html`
-			<button class="${this.active ? 'active' : ''}">
+			<button class="${this.active ? 'active' : ''}" ?disabled="${this.disabled}">
 				<slot></slot>
 			</button>
 		`;

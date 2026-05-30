@@ -38,6 +38,7 @@ export class GroupCheckboxes extends LitElement {
 		super();
 		this.disabled = [];
 		this.labels = {};
+		this.id = 0;
 	}
 
 	_handleChange(key, e) {
@@ -61,7 +62,7 @@ export class GroupCheckboxes extends LitElement {
 		for (const key of keys) {
 			const value = this.checkboxes[key];
 			const disabled = disabledSet.has(key);
-			checkboxes[key] = { value, disabled, label: this.labels[key] || key, key: key + value + disabled };
+			checkboxes[key] = { value, disabled, label: this.labels[key] || key };
 		}
 		return { keys, checkboxes };
 	}
@@ -70,15 +71,14 @@ export class GroupCheckboxes extends LitElement {
 		if (!this.checkboxes) return html``;
 
 		const { keys, checkboxes } = this.formatAttributes();
-
+		console.log({ keys, checkboxes });
 		return html`
 			<div class="inspector-group">
 				${repeat(
 					keys,
-					(key) => checkboxes[key].key, // Key tracking function
+					(key) => key + this.id++, // Key tracking function
 					(key) => {
 						const { value, disabled, label } = checkboxes[key];
-						// const currentValue = this.checkboxesValues[key];
 						return html`
 							<div class="select-field">
 								<input

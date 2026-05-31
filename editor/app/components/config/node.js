@@ -1,5 +1,5 @@
 import { html, css } from 'https://cdn.jsdelivr.net/gh/lit/dist@3/core/lit-core.min.js';
-import { Base } from './base.js';
+import { Base } from '../base.js';
 
 export class CrawlerNode extends Base {
 	// 1. Define component styles (Lit uses Shadow DOM, so these styles won't leak out!)
@@ -113,4 +113,4 @@ export class CrawlerNode extends Base {
 }
 
 // Register the custom HTML tag <tile-picker></tile-picker>
-customElements.define('app-crawler-node', CrawlerNode);
+customElements.define('app-config-crawler-node', CrawlerNode);

@@ -41,6 +41,7 @@ export default class ManagerModel extends BaseModel {
 			this.#onMainClick(e);
 		});
 		ManagerModel.#instance = this;
+		window.editor = this;
 	}
 	getConfig(name) {
 		return this.config.getConfig(name);

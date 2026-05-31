@@ -6,6 +6,7 @@ export default class SimulatorConnection {
 		this.nextNode = nextNode;
 		this.state = {
 			isActive: false,
+			isCmdExecuted: false,
 		};
 		this.data = {
 			maxVisit: -1,
@@ -17,6 +18,7 @@ export default class SimulatorConnection {
 		this.visitedTime = 0;
 		this.hasExecuted = false;
 		this.offset = 0;
+		this.isSelected = false;
 	}
 	get canVisite() {
 		if (this.data.maxVisit < 0) return true;
@@ -25,6 +27,23 @@ export default class SimulatorConnection {
 	get isActive() {
 		return this.state.isActive && this.canVisite;
 	}
+	get isCmdExecuted() {
+		return this.isActive && this.state.isCmdExecuted;
+	}
+
+	setSelected(value) {
+		if (value) {
+			for (const conn of this.startNode.connections) {
+				conn.setSelected(false);
+			}
+			this.isSelected = value;
+			this.nextNode.mode = 'next';
+		} else {
+			this.isSelected = false;
+			this.state.isActive = false;
+			this.nextNode.mode = null;
+		}
+	}
 	setData(data) {}
 	getNextNode() {
 		return this.nextNode;
@@ -32,21 +51,24 @@ export default class SimulatorConnection {
 	getState() {
 		return {
 			id: this.id,
-			color: this.color,
+			isSelected: this.isSelected,
 			state: {
 				isActive: this.isActive,
 			},
 		};
 	}
 	updateState(prop, value) {
+		console.log(this.state.isActive);
+		console.log(prop, value);
 		this.state[prop] = value;
+		console.log(this.state, this.canVisite);
 	}
 	open() {
 		this.hasExecuted = false;
 	}
 	visit() {
 		this.visitedTime++;
-		this.hasExecuted = true;
+		this.state.isCmdExecuted = true;
 		return this.data.cmd;
 	}
 	draw(ctx) {

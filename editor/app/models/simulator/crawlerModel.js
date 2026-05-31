@@ -17,9 +17,26 @@ export default class CrawlerModel extends BaseModel {
 		this.connection = null;
 		this.connections = [];
 		this.nodes = [];
+		this.config = {
+			activation: {
+				auto: false,
+			},
+			cmd: {
+				auto: false,
+			},
+			arrival: {
+				auto: false,
+			},
+			arrivalEffect: {
+				auto: false,
+			},
+		};
 		this.nextHandler = this.nextHandler.bind(this);
-		this.changeConnectionHandler = this.changeConnectionHandler.bind(this);
+		this.changeSeletedConnectionHandler = this.changeSeletedConnectionHandler.bind(this);
+		this.changeActivationConnectionHandler = this.changeActivationConnectionHandler.bind(this);
 		this.changeNodeHandler = this.changeNodeHandler.bind(this);
+		this.changeConfigHandler = this.changeConfigHandler.bind(this);
+		this.clickConfigHandler = this.clickConfigHandler.bind(this);
 	}
 
 	get startNodeState() {
@@ -27,16 +44,84 @@ export default class CrawlerModel extends BaseModel {
 		return this.startNode.getState();
 	}
 	get nextNodeState() {
-		if (!this.connection?.isActive) return {};
-		return this.connection.getNextNode().getState();
+		if (!this.nextNode) return {};
+		return this.nextNode.getState();
 	}
 	get connectionState() {
-		console.log(this.isInitialized);
-		if (!this.startNode) return { current: {}, others: [] };
-		return { current: this.connection?.getState() || {}, others: this.startNode.connections.map((c) => c.getState()) };
+		if (!this.startNode) return { current: {}, others: [], config: {} };
+		const config = {
+			state: { 'config.activation.auto': this.config.activation.auto, 'connection.isActive': false },
+			labels: { 'config.activation.auto': 'Auto', 'connection.isActive': 'Is Active' },
+			disabled: this.config.activation.auto ? ['connection.isActive'] : [],
+		};
+		const state = this.connection?.getState() || { state: {} };
+		console.log({ state });
+		config.state['connection.isActive'] = state.state.isActive || false;
+		if (!state.id) {
+			config.disabled.push('connection.isActive');
+		}
+		return {
+			current: state.id || null,
+			config,
+			others: this.startNode.connections.map(({ id, isSelected }) => ({ id, isSelected })),
+		};
+	}
+	get configState() {
+		return {
+			cmd: this.#getCmdConfigState(),
+			arrival: this.#getArrivalConfigState(),
+			arrivalEffect: this.#getArrivalEffectConfigState(),
+			actions: {
+				cmd: this.connection?.isActive || false,
+				arrival: this.connection?.isCmdExecuted || false,
+				arrivalEffect: this.nextNode?.isArrived() || false,
+			},
+		};
+	}
+	#getCmdConfigState() {
+		const state = {
+			'config.cmd.auto': this.config.cmd.auto,
+			'connection.isCmdExecuted': this.connection?.state.isCmdExecuted || false,
+		};
+		const labels = { 'config.cmd.auto': 'Auto', 'connection.isCmdExecuted': 'Is Executed' };
+		const disabled = ['connection.isCmdExecuted'];
+		// if(this.config.activation.auto||this.nextNode?.isArrived()){
+		// 	disabled.push('connection.isCmdExecuted');
+		// }
+
+		return {
+			state,
+			labels,
+			disabled,
+		};
+	}
+	#getArrivalConfigState() {
+		const state = {
+			'config.arrival.auto': this.config.arrival.auto,
+			'node.isArrived': this.nextNode?.isArrived() || false,
+		};
+		const labels = { 'config.arrival.auto': 'Auto', 'node.isArrived': 'Is Arrived' };
+		const disabled = ['node.isArrived'];
+		return {
+			state,
+			labels,
+			disabled,
+		};
+	}
+	#getArrivalEffectConfigState() {
+		const state = {
+			'config.arrivalEffect.auto': this.config.arrivalEffect.auto,
+			'node.isEffectApplied': this.nextNode?.isEffectApplied() || false,
+		};
+		const labels = { 'config.arrivalEffect.auto': 'Auto', 'node.isEffectApplied': 'Effects Applied' };
+		const disabled = ['node.isEffectApplied'];
+		return {
+			state,
+			labels,
+			disabled,
+		};
 	}
 	enable() {
-		// this.isActive = true;
 		this.resetNodes(this.manager.getModel('config.crawler'));
 	}
 
@@ -67,12 +152,22 @@ export default class CrawlerModel extends BaseModel {
 			const node = this.nodesMap[_node.id];
 			node.updateData(_node);
 		}
-		this.connection = this.startNode.getActiveConnection();
+		this.connection = this.startNode.getSelectedConnection();
 		if (this.connection) {
 			this.nextNode = this.connection.getNextNode();
 		}
 		this.updateUI();
 	}
+	updateConfig(props, value) {
+		const property = props.pop();
+		let config = this.config;
+		for (const prop of props) {
+			config = config[prop];
+		}
+		config[property] = value;
+		this.updateUI();
+	}
+
 	resetNodes(crawler) {
 		if (crawler.isTopologyChanged() || !this.isInitialized) {
 			return this.init(crawler);
@@ -90,7 +185,14 @@ export default class CrawlerModel extends BaseModel {
 			node.draw(ctx);
 		}
 	}
-	startNodeActivate() {
+	executeCmd(cmd) {
+		console.log('how I execute the ', cmd);
+	}
+
+	checkArrival() {
+		return true;
+	}
+	#startNodeActivate() {
 		if (this.connection?.isActive) return true;
 		if (!this.connection) {
 			this.connection = this.startNode.getActiveConnection();
@@ -101,34 +203,61 @@ export default class CrawlerModel extends BaseModel {
 
 		return this.connection.isActive;
 	}
-	executeCmd(cmd) {}
-	isCmdExecuted() {
-		if (this.connection.hasExecuted) return true;
+
+	#executeCmd() {
 		const cmd = this.connection.visit();
-		console.log(cmd);
 		this.executeCmd(cmd);
+		this.updateUI();
+	}
+	#reachNextNode() {
+		if (this.checkArrival()) {
+			this.nextNode.state.arrived = true;
+			this.updateUI();
+		}
+	}
+	#autoExecuteCmd() {
+		if (!this.config.cmd.auto) return false;
+		this.#executeCmd();
 		return true;
 	}
-	nextNodeArrived() {
+	#isCmdExecuted() {
+		if (this.connection.isCmdExecuted) return true;
+		return this.#autoExecuteCmd();
+	}
+	#autoReachNextNode() {
+		if (!this.config.arrival.auto) return false;
+		this.#reachNextNode();
+		return this.nextNode.isArrived();
+	}
+	#nextNodeArrived() {
 		if (this.nextNode?.isArrived()) return true;
-		return false;
+		return this.#autoReachNextNode();
+	}
+	#walk() {
+		// disactive
+		this.startNode.mode = null;
+		this.startNode = this.nextNode;
+		// active
+		this.startNode.mode = 'start';
+		this.nextNode = null;
+		this.connection = null;
 	}
 	step() {
 		console.log('step');
 		console.log('startNodeActivate');
-		if (!this.startNodeActivate()) {
+		if (!this.#startNodeActivate()) {
 			console.log('no');
 			return;
 		}
 		console.log('yes');
 		console.log('isCmdExecuted');
-		if (!this.isCmdExecuted()) {
+		if (!this.#isCmdExecuted()) {
 			console.log('no');
 			return;
 		}
 		console.log('yes');
 		console.log('nextNodeArrived');
-		if (!this.nextNodeArrived()) {
+		if (!this.#nextNodeArrived()) {
 			console.log('no');
 			return;
 		}
@@ -139,40 +268,9 @@ export default class CrawlerModel extends BaseModel {
 		// 	return;
 		// }
 		// console.log('yes');
-		this.walk();
+		this.#walk();
 	}
-	walk() {
-		// disactive
-		this.startNode.mode = null;
-		this.startNode = this.nextNode;
-		// active
-		this.startNode.mode = 'start';
-		this.nextNode = null;
-		this.connection = null;
-	}
-	switchConnection(connection, value) {
-		if (value) {
-			for (const conn of this.startNode.connections) {
-				conn.updateState('isActive', false);
-			}
-			connection.updateState('isActive', true);
-			if (this.nextNode) {
-				this.nextNode.mode = null;
-			}
-			this.connection = this.startNode.getActiveConnection();
-			this.nextNode = this.connection.getNextNode();
-			this.nextNode.mode = 'next';
-		} else {
-			if (connection.id === this.connection?.id) {
-				this.connection = null;
-				if (this.nextNode) {
-					this.nextNode.mode = null;
-				}
-				this.nextNode = null;
-			}
-			connection.updateState('isActive', false);
-		}
-	}
+
 	nextHandler() {
 		this.noChange = false;
 		this.hasChange = false;
@@ -182,20 +280,40 @@ export default class CrawlerModel extends BaseModel {
 			this.hasChange = true;
 		}
 	}
-	changeConnectionHandler(e) {
+	changeSeletedConnectionHandler(e) {
 		if (!this.startNode) return;
-		const { id, property, value } = e.detail;
-		for (const connection of this.startNode.connections) {
-			if (id === connection.id) {
-				if (property === 'isActive') {
-					this.switchConnection(connection, value);
+		const { id, value } = e.detail;
+		for (const conn of this.startNode.connections) {
+			if (conn.id === id) {
+				conn.setSelected(value);
+				if (value) {
+					this.connection = conn;
+					this.nextNode = this.connection.getNextNode();
 				} else {
-					connection.updateState(property, value);
+					this.connection = null;
+					this.nextNode = null;
 				}
-				this.updateUI();
-				return;
+				break;
 			}
 		}
+		this.updateUI();
+	}
+	changeActivationConnectionHandler(e) {
+		if (!this.startNode) return;
+		const { id, property, value } = e.detail;
+		console.log({ id, property, value });
+		const [group, ...props] = property.split('.');
+		console.log({ group, props });
+		if (group === 'connection') {
+			if (!id || this.connection?.id !== id) {
+				console.log('why!!', id, this.connection);
+				return;
+			}
+			this.connection.updateState(props[0], value);
+		} else if (group === 'config') {
+			this.updateConfig(props, value);
+		}
+		this.updateUI();
 	}
 	changeNodeHandler(e) {
 		if (!this.startNode) return;
@@ -204,5 +322,28 @@ export default class CrawlerModel extends BaseModel {
 		if (!node) return;
 		node.updateState(property, value);
 		this.updateUI();
+	}
+	changeConfigHandler(e) {
+		const { property, value } = e.detail;
+		const [group, ...props] = property.split('.');
+		if (group !== 'config') {
+			return;
+		}
+		this.updateConfig(props, value);
+		this.updateUI();
+	}
+	clickConfigHandler(prop) {
+		console.log(prop);
+		switch (prop) {
+			case 'cmd':
+				this.#executeCmd();
+				break;
+			case 'arrival':
+				this.#reachNextNode();
+				break;
+
+			default:
+				break;
+		}
 	}
 }

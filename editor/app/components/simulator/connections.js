@@ -1,7 +1,7 @@
 import { html, css } from 'https://cdn.jsdelivr.net/gh/lit/dist@3/core/lit-core.min.js';
-import { Base } from './base.js';
+import { Base } from '../base.js';
 
-export class SimulatorConnections extends Base {
+export class Connections extends Base {
 	// 1. Define component styles (Lit uses Shadow DOM, so these styles won't leak out!)
 	static styles = [
 		...super.styles,
@@ -27,14 +27,26 @@ export class SimulatorConnections extends Base {
 			}
 			.connection {
 				position: relative;
-				padding: 10px 0px 8px 5px;
+				padding: 2px 5px;
 				margin: 2px;
 				border-radius: 8px;
 				border: #ddd 1px solid;
 				background-color: #333333;
+				display: flex;
+				justify-content: space-between;
+				align-items: center;
 			}
 			.color-style {
 				color: var(--color);
+			}
+			.config {
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				background: #808080;
+				padding: 0 3px;
+				border-radius: 4px;
+				margin-bottom: 2px;
 			}
 		`,
 	];
@@ -42,17 +54,26 @@ export class SimulatorConnections extends Base {
 	// 2. Define reactive properties
 	static properties = {
 		connections: { type: Object },
-		label: { type: String },
-		activeAction: { type: String },
 	};
 
 	constructor() {
 		super();
 	}
 	changeHandler(id, e) {
+		console.log(id, e.detail);
 		this.dispatchEvent(
-			new CustomEvent('change-connection', {
-				detail: { ...e.detail, id },
+			new CustomEvent('change-selected-connection', {
+				detail: { id, value: e.detail.value },
+				bubbles: true,
+				composed: true,
+			}),
+		);
+	}
+	activationChangeHandler(id, e) {
+		console.log(id, e.detail);
+		this.dispatchEvent(
+			new CustomEvent('change-activation-connection', {
+				detail: { id, ...e.detail },
 				bubbles: true,
 				composed: true,
 			}),
@@ -65,9 +86,10 @@ export class SimulatorConnections extends Base {
 				<span>Connection ID: </span>
 				<span>${connection.id}</span>
 			</h5>
+
 			<div class="crawler-connections-options">
 				<ui-group-checkboxes
-					.checkboxes="${connection.state}"
+					.checkboxes="${{ selected: connection.isSelected }}"
 					@checkbox-changed="${(e) => this.changeHandler(connection.id, e)}"></ui-group-checkboxes>
 			</div>
 		</div>`;
@@ -79,30 +101,36 @@ export class SimulatorConnections extends Base {
 			})}
 		</div>`;
 	}
-	renderCurrentConnection(connections) {
-		const { current, others } = connections;
-		const activeConnection = current.id ? `Active Connection ID ${current.id}` : 'No active connection';
-		return html`<div><span>Connections: ${others.length}</span><span> - </span><span>${activeConnection}</span></div>`;
+
+	renderActivation() {
+		const { current, config, others } = this.connections;
+
+		const { state, disabled, labels } = config;
+
+		return html`<div class="config">
+			<ui-group-checkboxes
+				.checkboxes="${state}"
+				.disabled="${disabled}"
+				.labels="${labels}"
+				@checkbox-changed="${(e) => this.activationChangeHandler(current, e)}"></ui-group-checkboxes>
+		</div>`;
 	}
 
 	render() {
-		console.log(this.label, this.connections);
-		if (!this.connections)
-			return html` <div class="connection-container">
-				<h4>
-					<span>${this.label}</span>
-					<span>ID: </span>
-					<ui-button ?active="${this.activeAction === 'select'}" @click="${() => this.handleAction('select')}">Select</ui-button>
-				</h4>
-				<div class="crawler-connections-options">Select connections</div>
-			</div>`;
+		console.log(this.connections);
+		const { current, config, others } = this.connections;
+		const activeConnection = current ? `Active Connection ID ${current}` : 'No active connection';
 		return html`
 			<div class="connection-container">
-				${this.renderCurrentConnection(this.connections)} ${this.renderConnections(this.connections.others)}
+				<div>
+					<div><span>Connections: ${others.length}</span><span> - </span><span>${activeConnection}</span></div>
+					<div>${this.renderActivation()}</div>
+				</div>
+				${this.renderConnections(this.connections.others)}
 			</div>
 		`;
 	}
 }
 
 // Register the custom HTML tag <tile-picker></tile-picker>
-customElements.define('app-simulator-connections', SimulatorConnections);
+customElements.define('app-simulator-crawler-connections', Connections);

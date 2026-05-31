@@ -1,5 +1,5 @@
 import { html, css } from 'https://cdn.jsdelivr.net/gh/lit/dist@3/core/lit-core.min.js';
-import { Base } from './base.js';
+import { Base } from '../base.js';
 
 export class CrawlerConnection extends Base {
 	// 1. Define component styles (Lit uses Shadow DOM, so these styles won't leak out!)
@@ -108,4 +108,4 @@ export class CrawlerConnection extends Base {
 		</div>`;
 	}
 }
-customElements.define('app-crawler-connection', CrawlerConnection);
+customElements.define('app-config-crawler-connection', CrawlerConnection);

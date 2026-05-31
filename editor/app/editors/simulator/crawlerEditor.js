@@ -6,12 +6,34 @@ export class CrawlerEditor extends BaseEditor {
 	static styles = [
 		...super.styles,
 		css`
-			.start-node {
+			.node {
 				border: 5px solid green;
 				padding: 10px 0px 8px 5px;
 				margin: 2px;
 				border-radius: 8px;
 				background-color: #333333;
+			}
+			.node.next {
+				border: 5px solid red;
+			}
+			.config {
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				background: #808080;
+				padding: 0 3px;
+				border-radius: 4px;
+				margin-bottom: 2px;
+			}
+			.actions {
+				border: 1px solid white;
+				padding: 5px 5px;
+				margin: 0px 2px 4px;
+				border-radius: 8px;
+				background-color: #333333;
+			}
+			.actions-btn {
+				margin: 3px;
 			}
 		`,
 	];
@@ -39,13 +61,33 @@ export class CrawlerEditor extends BaseEditor {
 		this.model.enableByName('config.crawler');
 	}
 	changeHandler(id, e) {}
+	renderConfig(configState, prop, label, action) {
+		const {
+			[prop]: { state, disabled, labels },
+			actions: { [prop]: btnEnabled },
+		} = configState;
+		return html`<div class="config">
+			<span>${label}: </span>
+			<ui-group-checkboxes
+				.checkboxes="${state}"
+				.disabled="${disabled}"
+				.labels="${labels}"
+				@checkbox-changed="${this.model.changeConfigHandler}"></ui-group-checkboxes>
+			<ui-button ?disabled="${!btnEnabled}" @click="${() => this.model.clickConfigHandler(prop)}">${action}</ui-button>
+		</div>`;
+	}
+
 	render() {
 		console.log(this.model, this.model.isActive);
 		if (!this.model.isActive) {
 			return '';
 		}
+		const configState = this.model.configState;
 		const startNode = this.model.startNodeState;
-		const globalState = this.model.globalState;
+		let nextNode = this.model.nextNodeState;
+		if (!nextNode.id) {
+			nextNode = { color: '#504242', id: 'Unknown' };
+		}
 		return html`<div>
 			<div class="container">
 				<div class="actions">
@@ -55,27 +97,24 @@ export class CrawlerEditor extends BaseEditor {
 						<ui-button @click="${this.model.nextHandler}">Next</ui-button>
 						<ui-button @click="${this.switchEditor}">Config</ui-button>
 					</div>
-					<div class="actions-config">
-						<ui-group-checkboxes
-							.checkboxes="${globalState}"
-							@checkbox-changed="${(e) => this.changeHandler('connection.id', e)}"></ui-group-checkboxes>
-					</div>
+					<div class="actions-config">${this.renderConfig(configState, 'cmd', 'CMD', 'Execute')}</div>
+					<div class="actions-config">${this.renderConfig(configState, 'arrival', 'Arrival', 'Execute')}</div>
+					<div class="actions-config">${this.renderConfig(configState, 'arrivalEffect', 'Arrival Effects', 'Apply')}</div>
 				</div>
-				<h4 class="start-node">
+				<h4 class="node">
 					<span>Start Node ID: </span>
 					<span style="--color:${startNode.color}" class="color-style">${startNode.id ?? ''}</span>
 				</h4>
-				<app-simulator-connections
+				<app-simulator-crawler-connections
 					style="--color:green"
 					label="Start Node"
-					@change-connection="${this.model.changeConnectionHandler}"
-					.connections="${this.model.connectionState}"></app-simulator-connections>
-
-				<app-simulator-node
-					style="--color:red"
-					label="Next Node"
-					@change-node="${this.model.changeNodeHandler}"
-					.node="${this.model.nextNodeState}"></app-simulator-node>
+					@change-activation-connection="${this.model.changeActivationConnectionHandler}"
+					@change-selected-connection="${this.model.changeSeletedConnectionHandler}"
+					.connections="${this.model.connectionState}"></app-simulator-crawler-connections>
+				<h4 class="node next">
+					<span>Next Node ID: </span>
+					<span style="--color:${nextNode.color}" class="color-style">${nextNode.id}</span>
+				</h4>
 			</div>
 		</div>`;
 	}

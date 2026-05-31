@@ -1,7 +1,7 @@
 import { html, css } from 'https://cdn.jsdelivr.net/gh/lit/dist@3/core/lit-core.min.js';
-import { Base } from './base.js';
+import { Base } from '../base.js';
 
-export class TowerBlock extends Base {
+export class Block extends Base {
 	// 1. Define component styles (Lit uses Shadow DOM, so these styles won't leak out!)
 	static styles = [
 		...super.styles,
@@ -93,4 +93,4 @@ export class TowerBlock extends Base {
 }
 
 // Register the custom HTML tag <tile-picker></tile-picker>
-customElements.define('app-tower-block', TowerBlock);
+customElements.define('app-config-tower-block', Block);

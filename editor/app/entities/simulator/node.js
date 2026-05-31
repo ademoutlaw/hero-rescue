@@ -29,6 +29,9 @@ export default class SimulatorNode {
 	isArrived() {
 		return this.state.arrived;
 	}
+	isEffectApplied() {
+		return true;
+	}
 
 	getState() {
 		return {
@@ -42,6 +45,9 @@ export default class SimulatorNode {
 	}
 	getActiveConnection() {
 		return this.connections.find((c) => c.isActive);
+	}
+	getSelectedConnection() {
+		return this.connections.find((c) => c.isSelected);
 	}
 	draw(ctx) {
 		ctx.fillStyle = this.mode === 'start' ? 'rgba(0,255,0,0.3)' : this.mode === 'next' ? 'rgba(255,0,0,0.3)' : 'rgba(255,255,255,0.3)';

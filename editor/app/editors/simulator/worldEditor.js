@@ -12,8 +12,6 @@ export class WorldEditor extends BaseEditor {
 		this.model = ManagerModel.getModel('world', this);
 	}
 	render() {
-		console.log(this.model, this.model.isActive);
-		console.log(this.model?.crawler, this.model?.crawler?.isActive);
 		if (!this.model.isActive) {
 			return '';
 		}

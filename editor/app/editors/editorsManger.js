@@ -17,6 +17,7 @@ export class EditorsManger extends BaseEditor {
 	constructor() {
 		super();
 		this.model = new ManagerModel(this);
+		this.model.enableByName('config.tower');
 		window.addEventListener('change-editor', (e) => {
 			this.model.enableByName(e.detail.editor);
 		});

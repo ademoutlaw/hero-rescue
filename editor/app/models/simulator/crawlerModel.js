@@ -67,16 +67,18 @@ export default class CrawlerModel extends BaseModel {
 		};
 	}
 	get configState() {
-		return {
-			cmd: this.#getCmdConfigState(),
-			arrival: this.#getArrivalConfigState(),
-			arrivalEffect: this.#getArrivalEffectConfigState(),
-			actions: {
-				cmd: this.connection?.isActive || false,
-				arrival: this.connection?.isCmdExecuted || false,
-				arrivalEffect: this.nextNode?.isArrived() || false,
-			},
-		};
+		console.error('!!!!!');
+		return {};
+		// return {
+		// 	cmd: this.#getCmdConfigState(),
+		// 	arrival: this.#getArrivalConfigState(),
+		// 	arrivalEffect: this.#getArrivalEffectConfigState(),
+		// 	actions: {
+		// 		cmd: this.connection?.isActive || false,
+		// 		arrival: this.connection?.isCmdExecuted || false,
+		// 		arrivalEffect: this.nextNode?.isArrived() || false,
+		// 	},
+		// };
 	}
 	#getCmdConfigState() {
 		const state = {

@@ -24,6 +24,8 @@ export const themeStyles = css`
 	:host {
 		height: 100%;
 		display: block;
+		width: 100%;
+		min-height: 0;
 	}
 `;
 
@@ -66,6 +68,8 @@ export const mainStyles = css`
 		margin: 0;
 		padding: 0;
 		box-sizing: border-box;
+		scrollbar-width: thin;
+		scrollbar-color: hsla(55 6% 63% / 35%) transparent;
 	}
 	/* Custom scrollbar styles for editor panels */
 	::-webkit-scrollbar {

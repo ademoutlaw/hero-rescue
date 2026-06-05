@@ -1,8 +1,10 @@
 export const genId = () => {
 	return Math.random().toString(36).substr(2, 9);
 };
-export const boxContains = (box, x, y) => {
-	return box.x < x && box.x + box.width > x && box.y < y && box.y + box.height > y;
+export const boxContains = (box, x, y, include = false) => {
+	const bx = box.x + include ? -0.1 : 0;
+	const by = box.y + include ? -0.1 : 0;
+	return bx < x && bx + box.width > x && by < y && by + box.height > y;
 };
 export const circleContains = (circle, x, y) => {
 	// 1. Calculate the horizontal and vertical distance components

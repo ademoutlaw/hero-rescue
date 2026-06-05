@@ -16,6 +16,9 @@ export default class CrawlerModel extends BaseModel {
 		this.node = null;
 		this.w = 352;
 		this.h = 688;
+		this.action = { type: 'node', name: 'idle', index: 'start' };
+		this.movingNode = null;
+		this.syncNodesWithState();
 		this.selectNodeHandler = this.selectNodeHandler.bind(this);
 		this.selectNextNodeHandler = this.selectNextNodeHandler.bind(this);
 		this.changeNodeHandler = this.changeNodeHandler.bind(this);
@@ -26,11 +29,6 @@ export default class CrawlerModel extends BaseModel {
 		this.confirmRemoveNodeHandler = this.confirmRemoveNodeHandler.bind(this);
 		this.addConnectionHandler = this.addConnectionHandler.bind(this);
 		this.selectConnectionHandler = this.selectConnectionHandler.bind(this);
-
-		this.action = { type: 'node', name: 'idle', index: 'start' };
-		this.movingNode = null;
-		this.syncNodesWithState();
-		this.isActive = true;
 
 		this._isTopologyChanged = true;
 		this._isDataChanged = true;
@@ -50,6 +48,7 @@ export default class CrawlerModel extends BaseModel {
 		}
 	}
 	get nodeActiveAction() {
+		console.error('who call me');
 		if (this.action.type !== 'node' || this.action.index !== 'start') return '';
 		return this.action.name;
 	}
@@ -352,38 +351,40 @@ export default class CrawlerModel extends BaseModel {
 		if (this.onNodeMove(x, y)) return;
 	}
 	syncNodesWithState() {
-		const nodes = this.store.state.nodes;
-		if (!nodes) {
-			this.saveNodesInState();
-		}
-		const nodesMap = {};
-		for (const nodeData of nodes) {
-			const node = new Node(0, 0);
-			node.id = nodeData.id;
-			node.setData(nodeData);
-			nodesMap[node.id] = node;
-			this.nodes.push(node);
-		}
-		console.log(nodesMap);
-		for (const nodeData of nodes) {
-			const node = nodesMap[nodeData.id];
-			for (const conn of nodeData.connections) {
-				const connection = new Connection(node);
-				connection.id = conn.id;
-				connection.setData(conn);
-				if (conn.nextNode) {
-					const nextNode = nodesMap[conn.nextNode];
-					connection.nextNode = nextNode;
-				}
-				node.addConnection(connection);
-			}
-		}
-		this.node = nodesMap['start'];
-		this.connection = this.node.connections[0];
-		this.connection.isActive = true;
-		this.node.selectorColor = GREEN;
-		if (this.connection.nextNode) {
-			this.connection.nextNode.selectorColor = RED;
-		}
+		console.error('use modelStore register instead');
+
+		// const nodes = this.store.state.nodes;
+		// if (!nodes) {
+		// 	this.saveNodesInState();
+		// }
+		// const nodesMap = {};
+		// for (const nodeData of nodes) {
+		// 	const node = new Node(0, 0);
+		// 	node.id = nodeData.id;
+		// 	node.setData(nodeData);
+		// 	nodesMap[node.id] = node;
+		// 	this.nodes.push(node);
+		// }
+		// console.log(nodesMap);
+		// for (const nodeData of nodes) {
+		// 	const node = nodesMap[nodeData.id];
+		// 	for (const conn of nodeData.connections) {
+		// 		const connection = new Connection(node);
+		// 		connection.id = conn.id;
+		// 		connection.setData(conn);
+		// 		if (conn.nextNode) {
+		// 			const nextNode = nodesMap[conn.nextNode];
+		// 			connection.nextNode = nextNode;
+		// 		}
+		// 		node.addConnection(connection);
+		// 	}
+		// }
+		// this.node = nodesMap['start'];
+		// this.connection = this.node.connections[0];
+		// this.connection.isActive = true;
+		// this.node.selectorColor = GREEN;
+		// if (this.connection.nextNode) {
+		// 	this.connection.nextNode.selectorColor = RED;
+		// }
 	}
 }

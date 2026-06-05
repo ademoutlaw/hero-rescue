@@ -1,13 +1,13 @@
-import Block from '../../entities/config/block.js';
-import { boxContains } from '../../utils/utils.js';
-import BaseModel from '../baseModel.js';
+import BaseModel from '../../baseModel.js';
+import Block from '../../../entities/config/block.js';
+import { boxContains } from '../../../utils/utils.js';
 
-export default class TowerModel extends BaseModel {
-	constructor(editor, manager) {
-		super(editor, manager);
-		// this.editor = editor;
-		// this.store = store;
-		// engine.addModel(this);
+export default class TowerBlocksModel extends BaseModel {
+	constructor(editor, tower) {
+		super(editor, tower);
+		this.manager = tower.manager;
+		this.tower = tower;
+
 		this.bakedImage = document.getElementById('tower-background-img');
 		this.w = 352;
 		this.h = 688;
@@ -19,9 +19,6 @@ export default class TowerModel extends BaseModel {
 		this.handleSelectBlock = this.handleSelectBlock.bind(this);
 		this.handleMoveBlock = this.handleMoveBlock.bind(this);
 		this.action = { type: 'block', name: 'idle' };
-	}
-	enable() {
-		console.log('tower enable', this.isActive);
 	}
 	get dataBlocks() {
 		return this.blocks.map((b) => b.getData());
@@ -70,16 +67,17 @@ export default class TowerModel extends BaseModel {
 		);
 	}
 	syncBlocksWithState() {
-		const blocks = this.store.state.blocks;
-		if (!blocks) {
-			this.saveBlocksInState();
-		}
-		for (const blockData of blocks) {
-			const block = new Block(0, 0);
-			block.setData(blockData);
-			this.blocks.push(block);
-		}
-		this.block = this.blocks[0] || null;
+		console.error('use modelStore register instead');
+		// const blocks = this.store.state.blocks;
+		// if (!blocks) {
+		// 	this.saveBlocksInState();
+		// }
+		// for (const blockData of blocks) {
+		// 	const block = new Block(0, 0);
+		// 	block.setData(blockData);
+		// 	this.blocks.push(block);
+		// }
+		// this.block = this.blocks[0] || null;
 	}
 	draw(ctx) {
 		// if (this.bakedImage) {

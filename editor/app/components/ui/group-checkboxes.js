@@ -69,9 +69,7 @@ export class GroupCheckboxes extends LitElement {
 
 	render() {
 		if (!this.checkboxes) return html``;
-
 		const { keys, checkboxes } = this.formatAttributes();
-		console.log({ keys, checkboxes });
 		return html`
 			<div class="inspector-group">
 				${repeat(

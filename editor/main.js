@@ -25,6 +25,9 @@ import './app/editors/config/tower/animatedPropsEditor.js';
 import './app/editors/config/crawlerEditor.js';
 import './app/editors/simulator/crawlerEditor.js';
 import './app/editors/simulator/worldEditor.js';
+import './app/editors/editor/assetsEditor.js';
+import './app/editors/editor/spritesEditor.js';
+import './app/editors/editor/tileMapEditor.js';
 
 // // 2. State management for your level editor
 // let currentBrush = 'Grass';

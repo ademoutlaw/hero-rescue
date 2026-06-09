@@ -1,6 +1,7 @@
 import { modelStore } from '../store/modelStore.js';
 import BaseModel from './baseModel.js';
 import ConfigModel from './config/configModel.js';
+import AssetsModel from './editor/assetsModel.js';
 import WorldModel from './simulator/worldModel.js';
 const resizeCanvas = (canvas, ctx, desiredWidth, desiredHeight) => {
 	// Get the pixel ratio of the screen (e.g., 2 for Retina/4K displays, 1 for standard)
@@ -61,8 +62,10 @@ export default class ManagerModel extends BaseModel {
 		};
 		this.world = new WorldModel(editor, this);
 		this.config = new ConfigModel(editor, this);
+		this.assetsEditor = new AssetsModel(editor, this);
 		this._addModel('world', this.world);
 		this._addModel('config', this.config);
+		this._addModel('editor', this.assetsEditor);
 		ManagerModel.#instance = this;
 		window.editor = this;
 		requestAnimationFrame(animate);
@@ -134,7 +137,6 @@ export default class ManagerModel extends BaseModel {
 		}
 	}
 	drawBackground(grid = true) {
-		// console.error(grid);
 		if (this.bakedImage) {
 			this.ctx.drawImage(this.bakedImage, 0, 0);
 		}

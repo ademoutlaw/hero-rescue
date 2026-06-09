@@ -1,10 +1,6 @@
 import { LitElement, html, css } from 'https://esm.sh/lit';
 import { imageStore } from '../../store/imageStore.js';
 export class TilePalette extends LitElement {
-	static properties = {
-		controller: { type: Object },
-	};
-
 	static styles = css`
 		:host {
 			display: block;
@@ -68,6 +64,7 @@ export class TilePalette extends LitElement {
 			background: #0f172a;
 			padding: 0px;
 			box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.4);
+			height: 100%;
 		}
 
 		/* Core Container Map Sheet Layer Layout */
@@ -79,6 +76,11 @@ export class TilePalette extends LitElement {
 			/* Prevents blurry anti-aliasing when resizing graphics charts */
 			image-rendering: pixelated;
 			image-rendering: crisp-edges;
+			position: relative;
+		}
+		.palette-parent img {
+			position: absolute;
+			width: 100%;
 		}
 
 		/* Transparent Overlay Boundary Windows */
@@ -88,6 +90,7 @@ export class TilePalette extends LitElement {
 			cursor: pointer;
 			transition: all 0.1s ease-in-out;
 			aspect-ratio: 1;
+			position: relative;
 		}
 
 		.grid-cell:hover {
@@ -140,6 +143,9 @@ export class TilePalette extends LitElement {
 			transform: scale(0.97);
 		}
 	`;
+	static properties = {
+		controller: { type: Object },
+	};
 
 	constructor() {
 		super();
@@ -169,6 +175,8 @@ export class TilePalette extends LitElement {
 	willUpdate(changedProperties) {
 		// If the tilesets array arrives or updates, automatically load the first sheet option
 		if (changedProperties.has('controller') && this.controller) {
+			console.log(this.controller);
+			console.log(this.controller.upload);
 			this.controller.loadFirstTileset();
 		}
 	}
@@ -188,9 +196,18 @@ export class TilePalette extends LitElement {
 		}
 	}
 
+	async _handleFileSelection(e) {
+		const files = e.target.files;
+		if (!files || files.length === 0) return;
+		this.controller.upload(files);
+
+		e.target.value = '';
+	}
+
 	render() {
-		const { src, width, height, isLoaded, cols, rows, totalTiles, tileSize } = this.controller.activeTileset;
+		const { id, img, width, height, isLoaded, cols, rows, totalTiles, tileSize } = this.controller.activeTileset;
 		const scale = this.controller.scale;
+		// const tilesets = imageStore.gettilesets();
 		return html`
 			<div class="tower-editor">
 				<div class="selector-header">
@@ -199,9 +216,7 @@ export class TilePalette extends LitElement {
 							<label for="sheet-select">Asset Category</label>
 							<select id="sheet-select" @change="${this._handleDropdownChange}">
 								${this.controller.tilesets.map(
-									(sheet) => html`
-										<option value="${sheet.srcURL}" ?selected="${src === sheet.srcURL}">${sheet.label}</option>
-									`,
+									(sheet) => html` <option value="${sheet.id}" ?selected="${id === sheet.id}">${sheet.label}</option> `,
 								)}
 							</select>
 						</div>
@@ -211,6 +226,10 @@ export class TilePalette extends LitElement {
 							<button class="zoom-btn" @click="${this.controller.toggleScale}">
 								${scale === 1 ? '1x (16px)' : '2x (32px)'}
 							</button>
+						</div>
+						<div class="field">
+							<label>upload</label>
+							<input type="file" accept="image/*" multiple @change="${this._handleFileSelection}" />
 						</div>
 					</div>
 				</div>
@@ -222,11 +241,11 @@ export class TilePalette extends LitElement {
 									<div
 										class="palette-parent"
 										style="
-              background-image: url('${src}');
               grid-template-columns: repeat(${cols}, ${tileSize}px);
               width: ${width}px;
               height: ${height}px;
             ">
+										${img}
 										${Array.from({ length: totalTiles }).map((_, index) => {
 											const col = index % cols;
 											const row = Math.floor(index / cols);

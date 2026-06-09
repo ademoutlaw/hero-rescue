@@ -95,3 +95,14 @@ h2 {
 	align-items: flex-start;
 	width: 100%;
 }
+
+#main-canvas {
+	background-color: white;
+}
+
+#test {
+	position: fixed;
+	top: 0;
+	left: 0;
+	pointer-events: none;
+}

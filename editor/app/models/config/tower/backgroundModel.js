@@ -30,11 +30,11 @@ export default class TowerBackgroundModel extends BaseModel {
 		// this.foregroundImage.height = this.height;
 		// this.fctx = this.foregroundImage.getContext('2d');
 		this.x = 0;
-		this.tilesets = [
-			{ label: 'Tileset1', srcURL: '/img/tilesets/tileset.png' },
-			{ label: 'Tileset2', srcURL: '/img/tilesets/tileset2.png' },
-			{ label: 'test', srcURL: '/img/tilesets/test.png' },
-		];
+		// this.tilesets = [
+		// 	{ label: 'Tileset1', srcURL: '/img/tilesets/tileset.png' },
+		// 	{ label: 'Tileset2', srcURL: '/img/tilesets/tileset2.png' },
+		// 	{ label: 'test', srcURL: '/img/tilesets/test.png' },
+		// ];
 
 		this.backgroundTiles = new Map();
 		this.foregroundTiles = new Map();
@@ -81,8 +81,8 @@ export default class TowerBackgroundModel extends BaseModel {
 
 	getDrawingZone() {
 		return {
-			x: this.manager.offsetX,
-			y: this.manager.offsetY,
+			x: 0,
+			y: 0,
 			width: this.width,
 			height: this.height,
 		};
@@ -137,7 +137,10 @@ export default class TowerBackgroundModel extends BaseModel {
 		// this.manager.drawBackground();
 		// this.drawBackedImage();
 		// this.#drawBrush();
-
+		ctx.strokeStyle = 'red';
+		ctx.strokeRect(-50, -0, 226, 344);
+		ctx.strokeRect(-50 + 226 - 1, -0 + 344, 226, 344);
+		ctx.strokeRect(0, -0, 352, 688);
 		this.layerPanel.draw(ctx);
 		this.toolbar.draw(ctx);
 	}

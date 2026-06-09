@@ -36,8 +36,10 @@ export default class StampTool extends BaseTool {
 		ctx.restore(); // Instantly clears out the globalAlpha change
 	}
 	onCanvasClick(payload) {
+		console.log(payload);
 		if (!this.isActive) return;
 		const { snappedX: x, snappedY: y } = payload;
+		console.log(x, y);
 		for (const tile of this.selectedPaletteTiles.values()) {
 			const tileDestX = x + tile.offsetX;
 			const tileDestY = y + tile.offsetY;
@@ -49,6 +51,7 @@ export default class StampTool extends BaseTool {
 				dx: tileDestX,
 				dy: tileDestY,
 			};
+			console.log(tileData);
 			this.layerPanel.addTile(tileDestX, tileDestY, tileData);
 		}
 	}

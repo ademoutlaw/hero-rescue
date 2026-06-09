@@ -19,18 +19,10 @@ export class BackgroundEditor extends BaseEditor {
 			}
 		`,
 	];
-	static properties = {
-		selected: { type: Object },
-	};
+
 	constructor() {
 		super();
 		this.model = ManagerModel.getModel('config.tower.background', this);
-	}
-
-	requestUpdate() {
-		super.requestUpdate();
-		console.log('request update');
-		this.shadowRoot?.querySelector('app-config-layer-panel')?.requestUpdate();
 	}
 
 	render() {

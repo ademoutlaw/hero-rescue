@@ -1,14 +1,12 @@
 import { imageStore } from '../../store/imageStore.js';
-
+import { getNewName } from '../../utils/utils.js';
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 export default class TilePalette {
 	constructor(model) {
 		this.model = model;
-		this.tilesets = [
-			{ label: 'Tileset1', srcURL: '/img/tilesets/tileset.png' },
-			{ label: 'Tileset2', srcURL: '/img/tilesets/tileset2.png' },
-			{ label: 'test', srcURL: '/img/tilesets/test.png' },
-		];
+		this.tilesets = [];
 		this.activeTileset = {
+			id: null,
 			src: null,
 			img: null,
 			width: 0,
@@ -25,29 +23,55 @@ export default class TilePalette {
 		this.toggleScale = this.toggleScale.bind(this);
 	}
 	async loadFirstTileset() {
-		if (this.activeTileset.src) return;
-		await this.loadTileset(this.tilesets[0].srcURL);
-	}
-	async loadTileset(url) {
-		this.activeTileset.src = url;
 		this.activeTileset.isLoaded = false;
+		this.updateUI();
+		await imageStore.init();
+
+		this.tilesets = imageStore.getTilesets();
+		console.log(this.tilesets);
+		await this.#loadTileset(this.tilesets[0].id);
+		this.updateUI();
+	}
+
+	async #loadTileset(id) {
+		this.activeTileset.id = id;
 		try {
 			// Fetch from the shared registry
-			const img = await imageStore.load(url);
+			const img = await imageStore.load(id);
 
 			// If the user hasn't switched dropdowns while this was loading
-			if (this.activeTileset.src === url) {
+			if (this.activeTileset.id === id) {
 				this.activeTileset.img = img;
 				this.#setActiveTileset();
-				this.updateUI();
 			}
 		} catch (err) {
 			console.error('Failed to load tileset asset:', err);
 		}
 	}
+	async loadTileset(id) {
+		this.activeTileset.id = id;
+		this.activeTileset.isLoaded = false;
+		this.updateUI();
+		await this.#loadTileset(id);
+		this.updateUI();
+	}
+	async upload(files) {
+		this.activeTileset.isLoaded = false;
+		this.updateUI();
+		const id = await imageStore.upload(
+			Array.from(files),
+			getNewName(
+				'asset',
+				this.tilesets.map((t) => t.label),
+			),
+		);
+		this.tilesets = imageStore.getTilesets();
+		await this.#loadTileset(id);
+		this.updateUI();
+	}
 	#setActiveTileset() {
 		if (!this.activeTileset.img) return;
-		const { width, height } = this.activeTileset.img;
+		const { naturalWidth: width, naturalHeight: height } = this.activeTileset.img;
 		const cols = Math.ceil(width / this.tileSize);
 		const rows = Math.ceil(height / this.tileSize);
 		const totalTiles = cols * rows;

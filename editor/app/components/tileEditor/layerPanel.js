@@ -221,31 +221,7 @@ export class LayerPanel extends LitElement {
 							class="layer-item"
 							?active="${layer.active}"
 							@click="${() => this._dispatchInteraction('select', null, index)}">
-							<!-- <div class="order-controls">
-								<button
-									class="action-btn sort-btn"
-									title="Move Layer Up"
-									?disabled="${index === 0}"
-									style="opacity: ${index === 0 ? '0.2' : '1'};"
-									@click="${(e) => {
-								e.stopPropagation();
-								this._dispatchInteraction('move', layer.id, -1);
-							}}">
-									🔼
-								</button>
-								<button
-									class="action-btn sort-btn"
-									title="Move Layer Down"
-									?disabled="${index === this.controller.layers.length - 1}"
-									style="opacity: ${index === this.controller.layers.length - 1 ? '0.2' : '1'};"
-									@click="${(e) => {
-								e.stopPropagation();
-								this._dispatchInteraction('move', layer.id, 1);
-							}}">
-									🔽
-								</button>
-							</div> -->
-
+							
 							<input
 								class="layer-name-input"
 								.value="${layer.name}"

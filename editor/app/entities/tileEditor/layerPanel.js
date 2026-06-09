@@ -125,6 +125,7 @@ export default class LayerPanel {
 		});
 	}
 	toggleShowBlocks() {
+		console.log('call');
 		this.model.toggleShowBlocksOverlay();
 		this.updateUI();
 	}
@@ -134,52 +135,85 @@ export default class LayerPanel {
 	addTile(x, y, tile) {
 		const key = `${x},${y}`;
 		const { dx, dy } = tile;
+		console.log(key);
 		if (boxContains({ ...this.area, x: -1, y: -1 }, dx, dy)) {
-			this.layers[this.activeLayerIndex].tiles.set(key, tile);
+			this.layers[this.activeLayerIndex].tiles.set(key, { ...tile, key, layer: this.activeLayerIndex });
 		}
 	}
 	removeTile(x, y) {
 		const key = `${x},${y}`;
 		this.layers[this.activeLayerIndex].tiles.delete(key);
 	}
-	drawGrid(ctx, offsetX, offsetY) {
+	getVisibleTiles() {
+		const tiles = [];
+		const area = { ...this.area, x: -1, y: -1 };
+		for (const layer of this.getVisibleLayers()) {
+			for (const tile of layer.tiles.values()) {
+				if (boxContains(area, tile.dx, tile.dy)) {
+					tiles.push(tile);
+				}
+			}
+		}
+		return tiles;
+	}
+	drawGrid(ctx) {
+		const zone = this.area;
+		// const width = this.area.width;
+		// const height = this.area.height;
+		// const offsetX = this.area.x;
+		// const offsetY = this.area.y;
+		ctx.strokeStyle = 'green';
+		ctx.strokeRect(zone.x, zone.y, zone.width, zone.height);
 		ctx.strokeStyle = '#444444';
 		ctx.lineWidth = 1;
 		ctx.setLineDash([4, 4]);
-		const width = this.area.width - offsetX;
-		const height = this.area.height - offsetY;
-		for (let x = offsetX; x <= width; x += 16) {
+		// ctx.beginPath();
+		// ctx.moveTo(zone.x + 0.5, zone.y);
+		// ctx.lineTo(zone.x + 0.5, zone.y + zone.height);
+		// ctx.stroke();
+		const endX = zone.width;
+		const endY = zone.height;
+		for (let x = zone.x; x <= endX; x += 16) {
 			ctx.beginPath();
-			ctx.moveTo(x + 0.5, offsetY);
-			ctx.lineTo(x + 0.5, height);
+			ctx.moveTo(x + 0.5, zone.y);
+			ctx.lineTo(x + 0.5, endY);
 			ctx.stroke();
 		}
-		for (let y = offsetY; y <= height; y += 16) {
+		for (let y = zone.y; y <= endY; y += 16) {
 			ctx.beginPath();
-			ctx.moveTo(offsetX, y + 0.5);
-			ctx.lineTo(width, y + 0.5);
+			ctx.moveTo(zone.x, y + 0.5);
+			ctx.lineTo(endX, y + 0.5);
 			ctx.stroke();
 		}
 		ctx.setLineDash([]);
 	}
-	draw(ctx) {
-		const grids = {};
-		// draw grid
-		for (const { row, col, mx, my } of this.getVisibleLayers()) {
-			const x = col * 16 + mx;
-			const y = row * 16 + my;
-			const key = `${x},${y}`;
-			if (grids[key]) continue;
-			grids[key] = true;
-			this.drawGrid(ctx, x, y);
-			// for (const { img, sx, sy, dx, dy } of layer.tiles.values()) {
-			// 	ctx.drawImage(img, sx, sy, 16, 16, dx, dy, 16, 16);
-			// }
-		}
-		for (const layer of this.getVisibleLayers()) {
-			for (const { img, sx, sy, dx, dy } of layer.tiles.values()) {
-				ctx.drawImage(img, sx, sy, 16, 16, dx, dy, 16, 16);
+
+	draw(ctx, noGrid = false) {
+		if (!noGrid) {
+			const grids = {};
+			// draw grid
+			for (const { row, col, mx, my } of this.getVisibleLayers()) {
+				const x = col * 16 + mx;
+				const y = row * 16 + my;
+				const key = `${x},${y}`;
+				if (grids[key]) continue;
+				grids[key] = true;
+				this.drawGrid(ctx);
 			}
+		}
+
+		for (const { img, sx, sy, dx, dy } of this.getVisibleTiles()) {
+			ctx.drawImage(img, sx, sy, 16, 16, dx, dy, 16, 16);
+		}
+	}
+	clear() {
+		for (const layer of this.layers) {
+			layer.tiles.clear();
+		}
+	}
+	set(tiles) {
+		for (const tile of tiles) {
+			this.layers[tile.layer].tiles.set(tile.key, tile);
 		}
 	}
 }

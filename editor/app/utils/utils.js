@@ -91,3 +91,18 @@ export function unflattenObject(flatObj) {
 
 	return result;
 }
+/**
+ *
+ * @param {string} newName
+ * @param {Array<string>} names
+ * @returns
+ */
+export function getNewName(newName, names) {
+	const namesSet = new Set(names);
+	let name = newName;
+	let _count = 1;
+	while (namesSet.has(name)) {
+		name = `${newName}-${++_count}`;
+	}
+	return name;
+}

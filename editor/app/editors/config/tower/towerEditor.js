@@ -5,7 +5,7 @@ import ManagerModel from '../../../models/managerModel.js';
 export class TowerEditor extends BaseEditor {
 	constructor() {
 		super();
-		this.model = ManagerModel.getModel('config.tower', this);
+		this.model = ManagerModel.getModel('config', this);
 	}
 
 	render() {

@@ -16,7 +16,7 @@ export default class StampTool extends BaseTool {
 		const { snappedX: x, snappedY: y } = this.currentHover;
 		ctx.save();
 		ctx.globalAlpha = 0.7;
-		for (const tile of this.selectedPaletteTiles.values()) {
+		for (const tile of this.selectedPaletteTiles) {
 			const tileDestX = x + tile.offsetX;
 			const tileDestY = y + tile.offsetY;
 			ctx.drawImage(tile.img, tile.sx, tile.sy, 16, 16, tileDestX, tileDestY, 16, 16);
@@ -39,8 +39,8 @@ export default class StampTool extends BaseTool {
 		console.log(payload);
 		if (!this.isActive) return;
 		const { snappedX: x, snappedY: y } = payload;
-		console.log(x, y);
-		for (const tile of this.selectedPaletteTiles.values()) {
+		console.error(x, y);
+		for (const tile of this.selectedPaletteTiles) {
 			const tileDestX = x + tile.offsetX;
 			const tileDestY = y + tile.offsetY;
 
@@ -50,6 +50,7 @@ export default class StampTool extends BaseTool {
 				sy: tile.sy,
 				dx: tileDestX,
 				dy: tileDestY,
+				imgId: tile.imgId,
 			};
 			console.log(tileData);
 			this.layerPanel.addTile(tileDestX, tileDestY, tileData);

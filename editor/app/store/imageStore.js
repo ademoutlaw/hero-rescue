@@ -1,3 +1,4 @@
+import { getTransparentCells } from '../utils/image.js';
 import { supabase } from './supabase.js';
 
 // const tilesets
@@ -204,7 +205,7 @@ export const imageStore = {
 	/**
 	 * Gets an image from cache, or loads it if it doesn't exist yet
 	 * @param {string} id
-	 * @returns {Promise<HTMLImageElement>}
+	 * @returns {Promise<{ img:HTMLImageElement, transparentCells:Array<{col: number, row: number, index: number}> }>}
 	 */
 	async load(id) {
 		if (!imagesList.has(id)) {
@@ -212,7 +213,7 @@ export const imageStore = {
 		}
 		const asset = imagesList.get(id);
 		if (asset.img) {
-			return asset.img;
+			return { img: asset.img, transparentCells: asset.transparentCells };
 		}
 
 		// Instantiate an in-memory image node for canvas rendering
@@ -229,9 +230,11 @@ export const imageStore = {
 			};
 		});
 
+		const transparentCells = getTransparentCells(img, 16, 16);
+		console.log({ transparentCells });
 		asset.img = img;
-
-		return img;
+		asset.transparentCells = transparentCells;
+		return { img, transparentCells };
 	},
 
 	/**

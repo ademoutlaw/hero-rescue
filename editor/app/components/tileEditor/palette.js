@@ -251,7 +251,7 @@ export class TilePalette extends LitElement {
 											const row = Math.floor(index / cols);
 
 											// Verify active tool selection state matching properties
-											const isActive = this.controller.selectedTiles.has(`${row},${col}`);
+											const isActive = this.controller.allSelectedTiles.has(`${row},${col}`);
 											return html`
 												<div
 													class="grid-cell ${isActive ? 'active' : ''}"

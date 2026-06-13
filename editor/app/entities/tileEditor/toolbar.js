@@ -28,7 +28,6 @@ export default class EditorToolbar {
 		this.component.requestUpdate();
 	}
 	setComponent(component) {
-		console.log(component);
 		this.component = component;
 	}
 	draw(ctx) {

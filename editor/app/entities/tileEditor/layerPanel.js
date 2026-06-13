@@ -1,3 +1,4 @@
+import { imageStore } from '../../store/imageStore.js';
 import { boxContains } from '../../utils/utils.js';
 
 export default class LayerPanel {
@@ -49,9 +50,10 @@ export default class LayerPanel {
 		}
 		this.layers[this.activeLayerIndex].active = true;
 		this.updateUI();
+		this.model.sync();
 	}
 	updateUI() {
-		this.component.requestUpdate();
+		this.component?.requestUpdate();
 	}
 	#findLayer(layerId) {
 		const index = this.layers.findIndex((l) => l.id === layerId);
@@ -76,7 +78,6 @@ export default class LayerPanel {
 		if (!newName) {
 			return;
 		}
-		console.log(layerId, newName);
 		const { layer } = this.#findLayer(layerId);
 		if (!layer) {
 			return;
@@ -138,6 +139,7 @@ export default class LayerPanel {
 		console.log(key);
 		if (boxContains({ ...this.area, x: -1, y: -1 }, dx, dy)) {
 			this.layers[this.activeLayerIndex].tiles.set(key, { ...tile, key, layer: this.activeLayerIndex });
+			this.model.sync();
 		}
 	}
 	removeTile(x, y) {
@@ -202,8 +204,15 @@ export default class LayerPanel {
 			}
 		}
 
-		for (const { img, sx, sy, dx, dy } of this.getVisibleTiles()) {
-			ctx.drawImage(img, sx, sy, 16, 16, dx, dy, 16, 16);
+		for (const tile of this.getVisibleTiles()) {
+			const { img, sx, sy, dx, dy } = tile;
+			try {
+				ctx.drawImage(img, sx, sy, 16, 16, dx, dy, 16, 16);
+			} catch (error) {
+				console.log(img);
+				console.log(tile);
+				throw error;
+			}
 		}
 	}
 	clear() {
@@ -215,5 +224,41 @@ export default class LayerPanel {
 		for (const tile of tiles) {
 			this.layers[tile.layer].tiles.set(tile.key, tile);
 		}
+	}
+	toJSON() {
+		return this.layers.map((layer) => {
+			return {
+				...layer,
+				tiles: [...layer.tiles.values()].map((tile) => ({ ...tile, img: null })),
+			};
+		});
+	}
+	async restore(layers) {
+		await imageStore.init();
+		this.layers = await Promise.all(
+			layers.map(async (layer) => {
+				const tiles = await Promise.all(
+					layer.tiles.map(async (tile) => {
+						const asset = await imageStore.load(tile.imgId);
+						console.log({ asset });
+						return [
+							tile.key,
+							{
+								...tile,
+								img: asset.img,
+							},
+						];
+					}),
+				);
+				return {
+					...layer,
+					tiles: new Map(tiles),
+				};
+			}),
+		);
+		if (this.layers.length === 0) {
+			this.addLayer();
+		}
+		this.updateUI();
 	}
 }

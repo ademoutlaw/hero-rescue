@@ -27,8 +27,8 @@ export class EditorsManger extends BaseEditor {
 		return html`
 			<div class="manager-container">
 				<app-editor-assets ?hidden="${!this.model.isSelected('editor')}"></app-editor-assets>
+				<app-config ?hidden="${!this.model.isSelected('config')}"></app-config>
 				<app-config-crawler-editor ?hidden="${!this.model.isSelected('config.crawler')}"></app-config-crawler-editor>
-				<app-config-tower-editor ?hidden="${!this.model.isSelected('config.tower')}"></app-config-tower-editor>
 				<app-simulator-world-editor ?hidden="${!this.model.isSelected('world')}"></app-simulator-world-editor>
 			</div>
 		`;

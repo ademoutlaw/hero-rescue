@@ -13,7 +13,8 @@ export class AppHeader extends Base {
 	constructor() {
 		super();
 		this.editors = [
-			['Tower', 'config.tower'],
+			['Editor', 'editor.tileMap'],
+			['Blocks', 'config.blocks'],
 			['Player', 'config.player'],
 			['Crawler', 'config.crawler'],
 			['Simulator', 'world.crawler'],

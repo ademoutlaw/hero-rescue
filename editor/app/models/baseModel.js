@@ -3,7 +3,7 @@ import { editorStore } from '../store/editorStore.js';
 import ProtectedObject from './protectedObject.js';
 
 export default class BaseModel extends ProtectedObject {
-	#models = {};
+	#models = new Map();
 	static protectedMethods = new Set(['enableByName', 'enableSubByName', 'isSelected', 'updateUI']);
 	constructor(editor, manager) {
 		super();
@@ -18,16 +18,16 @@ export default class BaseModel extends ProtectedObject {
 	}
 
 	get activeModels() {
-		return Object.values(this.#models).filter((m) => m.isActive);
+		return [...this.#models.values()].filter((m) => m.isActive);
 	}
 	_getAllActiveModels() {
-		const filtred = Object.values(this.#models).filter((m) => m.isActive);
+		const filtred = [...this.#models.values()].filter((m) => m.isActive);
 		const actives = filtred.flatMap((m) => m._getAllActiveModels());
 		return [...filtred, ...actives];
 	}
 
 	_addModel(name, model) {
-		this.#models[name] = model;
+		this.#models.set(name, model);
 	}
 	/**
 	 *
@@ -37,7 +37,7 @@ export default class BaseModel extends ProtectedObject {
 	_getModel(name) {
 		const [type, ...rest] = name.split('.');
 		const _name = rest.join('.');
-		return _name ? this.#models[type]._getModel(_name) : this.#models[type];
+		return _name ? this.#models.get(type)._getModel(_name) : this.#models.get(type);
 	}
 	enableByName(modelName) {
 		this.manager.#disable();
@@ -51,12 +51,10 @@ export default class BaseModel extends ProtectedObject {
 
 	isSelected(modelName) {
 		if (!this.isActive) return false;
+		if (!modelName) return true;
 		const [type, ...rest] = modelName.split('.');
-		if (!type) {
-			return true;
-		}
 		const name = rest.join('.');
-		return this.#models[type].isSelected(name);
+		return this.#models.get(type).isSelected(name);
 	}
 
 	_setEditor(editor) {
@@ -75,7 +73,7 @@ export default class BaseModel extends ProtectedObject {
 
 		if (type) {
 			const name = rest.join('.');
-			this.#models[type].#enable(name);
+			this.#models.get(type).#enable(name);
 		}
 	}
 
@@ -85,67 +83,47 @@ export default class BaseModel extends ProtectedObject {
 			this.disable();
 			this.editor.requestUpdate();
 		}
-		Object.values(this.#models).forEach((model) => {
+		[...this.#models.values()].forEach((model) => {
 			model.#disable();
 		});
 	}
-	// // never override it
-	// onStateChange(e) {
-	// 	if (e.detail.property === 'editor-action') {
-	// 		return {
-	// 			toUpdate: false,
-	// 			toForceUpdate: true,
-	// 			state: null,
-	// 		};
-	// 	}
-	// 	return this.onUpdateChange(e);
-	// }
-	// // to override in each child
-	// onUpdateChange(e) {
-	// 	return {
-	// 		toUpdate: false,
-	// 		toForceUpdate: false,
-	// 		state: null,
-	// 	};
-	// }
-	// setAction(prop, value) {
-	// 	this.action[prop] = value;
-	// 	// this.store.updateAction();
-	// }
-	// isAction(...args) {
-	// 	const actions = Object.values(this.action);
-	// 	for (let index = 0; index < args.length; index++) {
-	// 		if (actions[index] !== args[index]) return false;
-	// 	}
-	// 	return true;
-	// }
+	#getInteractionPayload(event) {
+		const mouseX = event.offsetX;
+		const mouseY = event.offsetY;
+		const snappedMouseX = Math.floor(mouseX / 16) * 16;
+		const snappedMouseY = Math.floor(mouseY / 16) * 16;
+		const x = mouseX - this.offsetX;
+		const y = mouseY - this.offsetY;
+		const snappedX = Math.floor(x / 16) * 16;
+		const snappedY = Math.floor(y / 16) * 16;
+		const minX = 0;
+		const maxX = this.width;
+		const minMouseX = this.offsetX;
+		const maxMouseX = this.offsetX + this.width;
+		const minY = 0;
+		const maxY = this.height;
+		const minMouseY = this.offsetY;
+		const maxMouseY = this.offsetY + this.height;
+		const inZone = x >= 0 && x < this.width && y >= 0 && y < this.height;
+		const snapChanged = snappedX !== this.lastSnappedX || snappedY !== this.lastSnappedY;
+		this.lastSnappedX = snappedX;
+		this.lastSnappedY = snappedY;
 
-	// _manager_mainCanvasMouseMove(payload) {
-	// 	for (const model of this.#getAllActiveModels()) {
-	// 		model.onMainCanvasMouseMove(payload);
-	// 	}
-	// }
-	// _manager_mainCanvasClick(payload) {
-	// 	for (const model of this.#getAllActiveModels()) {
-	// 		model.onMainCanvasClick(payload);
-	// 	}
-	// }
-	// _manager
-
-	// drawModel(ctx) {
-	// 	if (!this.isActive) return;
-	// 	this.draw(ctx);
-	// 	Object.values(this.#models).forEach((model) => {
-	// 		model.drawModel(ctx);
-	// 	});
-	// }
-	// updateModel(timestamp) {
-	// 	if (!this.isActive) return;
-	// 	this.update(timestamp);
-	// 	Object.values(this.#models).forEach((model) => {
-	// 		model.updateModel(timestamp);
-	// 	});
-	// }
+		return {
+			mouseX,
+			mouseY,
+			x,
+			y,
+			snappedX,
+			snappedY,
+			maxX,
+			maxY,
+			maxMouseX,
+			maxMouseY,
+			inZone,
+			snapChanged,
+		};
+	}
 
 	draw(ctx) {}
 	update(timestamp) {}
@@ -156,6 +134,5 @@ export default class BaseModel extends ProtectedObject {
 	enable() {}
 	disable() {}
 	onMainCanvasMouseMove(payload) {}
-	// onMainCanvasMouseStep(payload) {}
 	onMainCanvasClick(payload) {}
 }

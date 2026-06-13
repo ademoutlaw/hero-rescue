@@ -106,3 +106,15 @@ export function getNewName(newName, names) {
 	}
 	return name;
 }
+export function snapTo16(val) {
+	return Math.ceil(val / 16) * 16;
+}
+/**
+ * Validates if a given string is a standard UUID v4 format.
+ * @param {string} uuidStr - The string reference to test (e.g. asset IDs)
+ * @returns {boolean}
+ */
+export function isValidUUID(uuidStr) {
+	const uuidv4Regex = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+	return uuidv4Regex.test(uuidStr);
+}

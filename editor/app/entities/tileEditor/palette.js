@@ -2,6 +2,7 @@ import { imageStore } from '../../store/imageStore.js';
 import { getNewName } from '../../utils/utils.js';
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 export default class TilePalette {
+	#selectedTiles = new Map();
 	constructor(model) {
 		this.model = model;
 		this.tilesets = [];
@@ -16,11 +17,15 @@ export default class TilePalette {
 			rows: 0,
 			totalTiles: 0,
 			tileSize: 0,
+			transparentCells: new Set(),
 		};
+		this.selectedTiles = [];
 		this.scale = 1;
-		this.selectedTiles = new Map(); // Key: "col,row" -> Tile Data
 		this.tileSize = 16;
 		this.toggleScale = this.toggleScale.bind(this);
+	}
+	get allSelectedTiles() {
+		return this.#selectedTiles;
 	}
 	async loadFirstTileset() {
 		this.activeTileset.isLoaded = false;
@@ -37,12 +42,11 @@ export default class TilePalette {
 		this.activeTileset.id = id;
 		try {
 			// Fetch from the shared registry
-			const img = await imageStore.load(id);
+			const { img, transparentCells } = await imageStore.load(id);
 
 			// If the user hasn't switched dropdowns while this was loading
 			if (this.activeTileset.id === id) {
-				this.activeTileset.img = img;
-				this.#setActiveTileset();
+				this.#setActiveTileset(img, transparentCells);
 			}
 		} catch (err) {
 			console.error('Failed to load tileset asset:', err);
@@ -69,8 +73,9 @@ export default class TilePalette {
 		await this.#loadTileset(id);
 		this.updateUI();
 	}
-	#setActiveTileset() {
-		if (!this.activeTileset.img) return;
+	#setActiveTileset(img, transparentCells) {
+		this.activeTileset.img = img;
+		this.activeTileset.transparentCells = transparentCells;
 		const { naturalWidth: width, naturalHeight: height } = this.activeTileset.img;
 		const cols = Math.ceil(width / this.tileSize);
 		const rows = Math.ceil(height / this.tileSize);
@@ -89,7 +94,7 @@ export default class TilePalette {
 	toggleScale() {
 		// Simple conditional switch statement
 		this.scale = this.scale === 1 ? 2 : 1;
-		this.#setActiveTileset();
+		this.#setActiveTileset(this.activeTileset.img, this.activeTileset.transparentCells);
 		this.updateUI();
 	}
 
@@ -98,15 +103,16 @@ export default class TilePalette {
 			return;
 		}
 		if (!isMultiSelect) {
-			this.selectedTiles.clear();
+			this.#selectedTiles.clear();
 		}
 		const key = `${row},${col}`;
 		// 2. Toggle selection items quietly in the Map cache
-		if (isMultiSelect && this.selectedTiles.has(key)) {
-			this.selectedTiles.delete(key);
+		if (isMultiSelect && this.#selectedTiles.has(key)) {
+			this.#selectedTiles.delete(key);
 		} else {
 			// Add raw tile payload without calculating offsets yet
-			this.selectedTiles.set(key, {
+			this.#selectedTiles.set(key, {
+				key,
 				img: this.activeTileset.img,
 				sx: col * this.tileSize,
 				sy: row * this.tileSize,
@@ -114,35 +120,38 @@ export default class TilePalette {
 				row,
 				offsetX: 0, // Default zero layouts while user is picking
 				offsetY: 0,
+				imgId: this.activeTileset.id,
 			});
+			if (!isMultiSelect) {
+				this.updateSelectedTiles();
+			}
 		}
 		this.updateUI();
 
 		// this.activeBrush = { ...e.detail, img: imageStore.get(e.detail.srcURL) };
 	}
 	onControlUp() {
-		if (this.selectedTiles.size > 0) {
+		if (this.#selectedTiles.size > 0) {
 			this.#calculateAllOffsets();
 		}
+		this.updateSelectedTiles();
 	}
+	updateSelectedTiles() {
+		this.selectedTiles = [...this.#selectedTiles.values()].filter(({ key }) => !this.activeTileset.transparentCells.has(key));
+	}
+
 	// Quietly runs through the Map array data once processing math calculations
 	#calculateAllOffsets() {
 		let minRow = Number.MAX_VALUE,
-			minCol = Number.MAX_VALUE,
-			maxRow = 0,
-			maxCol = 0;
+			minCol = Number.MAX_VALUE;
 
-		this.selectedTiles.forEach((tile) => {
+		this.#selectedTiles.forEach((tile) => {
 			minRow = Math.min(minRow, tile.row);
-			maxRow = Math.max(maxRow, tile.row);
 			minCol = Math.min(minCol, tile.col);
-			maxCol = Math.max(maxCol, tile.col);
 		});
-		const col = Math.floor((maxCol - minCol) / 2);
-		const row = Math.floor((maxRow - minRow) / 2);
-		this.selectedTiles.forEach((tile) => {
-			tile.offsetX = (tile.col - col) * this.tileSize;
-			tile.offsetY = (tile.row - row) * this.tileSize;
+		this.#selectedTiles.forEach((tile) => {
+			tile.offsetX = (tile.col - minCol) * this.tileSize;
+			tile.offsetY = (tile.row - minRow) * this.tileSize;
 		});
 	}
 

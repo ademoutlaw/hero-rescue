@@ -56,8 +56,12 @@ export default class ManagerModel extends BaseModel {
 			this.#onMainClick(e);
 		});
 		const animate = (timestamp) => {
+			// try {
 			this.#update(timestamp);
 			this.#draw();
+			// } catch (error) {
+			// 	console.error(error);
+			// }
 			requestAnimationFrame(animate);
 		};
 		this.world = new WorldModel(editor, this);
@@ -91,6 +95,8 @@ export default class ManagerModel extends BaseModel {
 	#getInteractionPayload(event) {
 		const mouseX = event.offsetX;
 		const mouseY = event.offsetY;
+		const snappedMouseX = Math.floor(mouseX / 16) * 16;
+		const snappedMouseY = Math.floor(mouseY / 16) * 16;
 		const x = mouseX - this.offsetX;
 		const y = mouseY - this.offsetY;
 		const snappedX = Math.floor(x / 16) * 16;
@@ -167,7 +173,11 @@ export default class ManagerModel extends BaseModel {
 	drawTowerBlocks() {
 		this.config.drawTowerBlocks(this.ctx);
 	}
-	addStorageModel(key, model) {
-		this.store.register(key, model);
+	addStorageModel(modelName, model) {
+		this.store.register(modelName, model);
+	}
+	syncStorageModel(modelName) {
+		console.log('manager sync', modelName);
+		this.store.sync(modelName);
 	}
 }

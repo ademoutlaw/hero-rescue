@@ -1,11 +1,11 @@
 import { LitElement, html, css } from 'https://cdn.jsdelivr.net/gh/lit/dist@3/core/lit-core.min.js';
-import { BaseEditor } from '../../baseEditor.js';
-import ManagerModel from '../../../models/managerModel.js';
+import { BaseEditor } from '../baseEditor.js';
+import ManagerModel from '../../models/managerModel.js';
 
 export class BlocksEditor extends BaseEditor {
 	constructor() {
 		super();
-		this.model = ManagerModel.getModel('config.tower.blocks', this);
+		this.model = ManagerModel.getModel('config.blocks', this);
 	}
 
 	render() {
@@ -16,4 +16,4 @@ export class BlocksEditor extends BaseEditor {
 	}
 }
 
-customElements.define('app-config-tower-blocks-editor', BlocksEditor);
+customElements.define('app-config-blocks', BlocksEditor);

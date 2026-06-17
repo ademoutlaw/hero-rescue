@@ -17,7 +17,7 @@ export class EditorsManger extends BaseEditor {
 	constructor() {
 		super();
 		this.model = new ManagerModel(this);
-		this.model.enableByName('editor.tileMap');
+		this.model.enableByName('editor');
 		window.addEventListener('change-editor', (e) => {
 			this.model.enableByName(e.detail.editor);
 		});

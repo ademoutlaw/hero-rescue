@@ -4,6 +4,7 @@ import ProtectedObject from './protectedObject.js';
 
 export default class BaseModel extends ProtectedObject {
 	#models = new Map();
+	#lastActiveModel = '';
 	static protectedMethods = new Set(['enableByName', 'enableSubByName', 'isSelected', 'updateUI']);
 	constructor(editor, manager) {
 		super();
@@ -84,6 +85,13 @@ export default class BaseModel extends ProtectedObject {
 		if (type) {
 			const name = rest.join('.');
 			this.#models.get(type).#enable(name);
+			this.#lastActiveModel = type;
+		} else if (this.#models.size) {
+			if (!this.#lastActiveModel) {
+				this.#lastActiveModel = this.#models.keys().next().value;
+			}
+			console.log(this.#lastActiveModel);
+			this.#models.get(this.#lastActiveModel).#enable('');
 		}
 	}
 

@@ -173,10 +173,7 @@ export class TilePalette extends LitElement {
 	}
 
 	willUpdate(changedProperties) {
-		// If the tilesets array arrives or updates, automatically load the first sheet option
 		if (changedProperties.has('controller') && this.controller) {
-			console.log(this.controller);
-			console.log(this.controller.upload);
 			this.controller.loadFirstTileset();
 		}
 	}
@@ -207,7 +204,6 @@ export class TilePalette extends LitElement {
 	render() {
 		const { id, img, width, height, isLoaded, cols, rows, totalTiles, tileSize } = this.controller.activeTileset;
 		const scale = this.controller.scale;
-		// const tilesets = imageStore.gettilesets();
 		return html`
 			<div class="tower-editor">
 				<div class="selector-header">

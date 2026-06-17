@@ -30,7 +30,7 @@ export default class Block {
 	}
 	update() {}
 	draw(ctx) {
-		ctx.fillStyle = this.isValid ? 'green' : 'red';
+		ctx.fillStyle = this.isValid ? 'rgba(0, 255, 0, .2)' : 'rgba(255, 0, 0, .4)';
 		ctx.fillRect(this.x, this.y, this.width, this.height);
 	}
 	contains(x, y) {

@@ -66,16 +66,12 @@ export default class BlocksModel extends BaseModel {
 		}
 	}
 	selectBlockByPos(x, y) {
-		console.log(x, y);
 		for (const block of this.blocks) {
 			if (block.contains(x, y)) {
-				console.log('yes', block);
 				this.block = block;
 				return true;
 			}
-			console.log('no', block);
 		}
-		console.log('nooooo');
 		return false;
 	}
 	move(x, y) {
@@ -102,11 +98,6 @@ export default class BlocksModel extends BaseModel {
 		this.validate();
 		this.updateUI();
 		this.sync();
-
-		// this.store.setState(
-		// 	'blocks',
-		// 	this.blocks.map((b) => b.getData()),
-		// );
 	}
 
 	draw(ctx) {

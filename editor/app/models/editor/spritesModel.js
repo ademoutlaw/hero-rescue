@@ -1,7 +1,7 @@
 import AnimationPanel from '../../entities/tileEditor/animationPanel.js';
 import TilePalette from '../../entities/tileEditor/palette.js';
 import EditorToolbar from '../../entities/tileEditor/toolbar.js';
-import { snapTo16 } from '../../utils/utils.js';
+import { boxContains, snapTo16 } from '../../utils/utils.js';
 import BaseModel from '../baseModel.js';
 
 export default class SpritesModel extends BaseModel {
@@ -63,5 +63,8 @@ export default class SpritesModel extends BaseModel {
 	}
 	onMainCanvasMouseMove(payload) {
 		this.currentHover = this.#getOffsetedPayload(payload);
+	}
+	contains(x, y) {
+		return boxContains({ width: this.width, height: this.height, x: -1, y: -1 }, x, y);
 	}
 }

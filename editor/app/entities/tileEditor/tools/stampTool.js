@@ -20,7 +20,7 @@ export default class StampTool extends BaseTool {
 			const tileDestX = x + tile.offsetX;
 			const tileDestY = y + tile.offsetY;
 			ctx.drawImage(tile.img, tile.sx, tile.sy, 16, 16, tileDestX, tileDestY, 16, 16);
-			if (!boxContains(this.drawingZone, tileDestX, tileDestY, true)) {
+			if (!this.contains(tileDestX, tileDestY)) {
 				ctx.fillStyle = 'rgba(255, 0, 0, 0.5)';
 				ctx.fillRect(tileDestX, tileDestY, 16, 16);
 			}

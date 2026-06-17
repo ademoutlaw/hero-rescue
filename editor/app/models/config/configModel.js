@@ -11,34 +11,6 @@ export default class ConfigModel extends BaseModel {
 		this._addModel('crawler', this.crawler);
 	}
 	getConfig(name) {
-		return this.getModel(name).getConfig();
-	}
-	// draw(ctx) {
-	// 	// this.manager.drawBackground();
-	// 	// this.manager.drawTowerBlocks();
-	// 	this.tower.drawModel(ctx);
-	// 	this.crawler.drawModel(ctx);
-	// }
-	// update(timestamp) {
-	// 	this.tower.updateModel(timestamp);
-	// 	this.crawler.updateModel(timestamp);
-	// }
-	drawTowerBlocks(ctx) {
-		this.tower.drawBlocks(ctx);
-	}
-	onMainCanvasClick(x, y) {
-		for (const model of this.activeModels) {
-			model.onMainCanvasClick(x, y);
-		}
-	}
-	onMainCanvasMouseMove(x, y) {
-		for (const model of this.activeModels) {
-			model.onMainCanvasMouseMove(x, y);
-		}
-	}
-	onMainCanvasMouseStep(x, y) {
-		for (const model of this.activeModels) {
-			model.onMainCanvasMouseStep(x, y);
-		}
+		return this._getModel(name).getConfig();
 	}
 }

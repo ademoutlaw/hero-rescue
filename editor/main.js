@@ -14,7 +14,6 @@ import './app/components/tileEditor/palette.js';
 import './app/components/tileEditor/toolbar.js';
 import './app/components/tileEditor/layerPanel.js';
 import './app/components/tileEditor/animationPanel.js';
-import './app/components/tileEditor/animationManager.js';
 import './app/components/simulator/node.js';
 import './app/components/simulator/connections.js';
 import './app/editors/editorsManger.js';

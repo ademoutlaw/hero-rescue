@@ -201,4 +201,7 @@ export default class AnimationPanel {
 			}
 		}
 	}
+	contains(x, y) {
+		return this.model.contains(x, y);
+	}
 }

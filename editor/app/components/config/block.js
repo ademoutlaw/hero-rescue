@@ -93,4 +93,4 @@ export class Block extends Base {
 }
 
 // Register the custom HTML tag <tile-picker></tile-picker>
-customElements.define('app-config-tower-block', Block);
+customElements.define('app-config-blocks-item', Block);

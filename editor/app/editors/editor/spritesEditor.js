@@ -42,7 +42,6 @@ export class SpritesEditor extends BaseEditor {
 						<!-- @layer-interaction="${this.model.interaction}"
             .layers="${this.model.layers}" -->
 						<div class="top-panel">
-							<!-- <animation-manager></animation-manager> -->
 							<app-config-animation-panel .controller="${this.model.animationPanel}"></app-config-animation-panel>
 							<app-config-layer-panel .controller="${this.model.layerPanel}"></app-config-layer-panel>
 						</div>

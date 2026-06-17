@@ -17,15 +17,34 @@ export default class LayerPanel {
 				col: 0,
 				mx: 0,
 				my: 0,
+				options: {},
 			},
 		];
 		this.lastLayerId = 1;
 		this.activeLayerIndex = 0;
 
-		this.toggleShowBlocks = this.toggleShowBlocks.bind(this);
+		this.onGlobalOptionsChange = this.onGlobalOptionsChange.bind(this);
+		this.onActiveOptionsChange = this.onActiveOptionsChange.bind(this);
 	}
-	get showBlocks() {
-		return this.model.showBlocksOverlay;
+	get globalOptions() {
+		if (!this.model.globalOptions) {
+			return {
+				checkboxes: {},
+				labels: {},
+				disabled: [],
+			};
+		}
+		return this.model.globalOptions;
+	}
+	get activeOptions() {
+		if (!this.model.activeOptions) {
+			return {
+				checkboxes: {},
+				labels: {},
+				disabled: [],
+			};
+		}
+		return this.model.activeOptions;
 	}
 	get area() {
 		return this.model.getDrawingZone();
@@ -39,6 +58,8 @@ export default class LayerPanel {
 			this.activeLayerIndex = value;
 		} else if (action === 'move') {
 			this.moveLayer(value);
+		} else if (action === 'remove') {
+			this.removeLayer();
 		} else if (action === 'rename') {
 			this.renameLayer(layerId, value);
 		} else if (action === 'add') {
@@ -57,7 +78,6 @@ export default class LayerPanel {
 	}
 	#findLayer(layerId) {
 		const index = this.layers.findIndex((l) => l.id === layerId);
-		console.log(this.layers, index);
 		if (index === -1) {
 			return { index, layer: null };
 		}
@@ -92,13 +112,20 @@ export default class LayerPanel {
 		const index = this.activeLayerIndex;
 
 		const targetIndex = index + direction;
-		console.log(index, targetIndex);
 
 		// Guard the array boundaries safely
 		if (targetIndex < 0 || targetIndex >= this.layers.length) return;
 		// Modern 1-line index swap!
 		[this.layers[index], this.layers[targetIndex]] = [this.layers[targetIndex], this.layers[index]];
 		this.activeLayerIndex = targetIndex;
+	}
+	removeLayer() {
+		const id = this.layers[this.activeLayerIndex].id;
+		this.layers = this.layers.filter((l) => l.id !== id);
+		this.activeLayerIndex = Math.max(0, this.activeLayerIndex - 1);
+		if (this.layers.length === 0) {
+			this.addLayer();
+		}
 	}
 	addLayer() {
 		let name = 'new layer';
@@ -123,11 +150,15 @@ export default class LayerPanel {
 			col: 0,
 			mx: 0,
 			my: 0,
+			options: {},
 		});
 	}
-	toggleShowBlocks() {
-		console.log('call');
-		this.model.toggleShowBlocksOverlay();
+	onGlobalOptionsChange(evt) {
+		this.model.onGlobalOptionsChange(evt);
+		this.updateUI();
+	}
+	onActiveOptionsChange(evt) {
+		this.model.onActiveOptionsChange(evt);
 		this.updateUI();
 	}
 	getVisibleLayers() {
@@ -136,8 +167,7 @@ export default class LayerPanel {
 	addTile(x, y, tile) {
 		const key = `${x},${y}`;
 		const { dx, dy } = tile;
-		console.log(key);
-		if (boxContains({ ...this.area, x: -1, y: -1 }, dx, dy)) {
+		if (this.model.contains(dx, dy, this.getActiveLayerOptions())) {
 			this.layers[this.activeLayerIndex].tiles.set(key, { ...tile, key, layer: this.activeLayerIndex });
 			this.model.sync();
 		}
@@ -148,10 +178,9 @@ export default class LayerPanel {
 	}
 	getVisibleTiles() {
 		const tiles = [];
-		const area = { ...this.area, x: -1, y: -1 };
 		for (const layer of this.getVisibleLayers()) {
 			for (const tile of layer.tiles.values()) {
-				if (boxContains(area, tile.dx, tile.dy)) {
+				if (this.model.contains(tile.dx, tile.dy, layer.options)) {
 					tiles.push(tile);
 				}
 			}
@@ -160,10 +189,6 @@ export default class LayerPanel {
 	}
 	drawGrid(ctx) {
 		const zone = this.area;
-		// const width = this.area.width;
-		// const height = this.area.height;
-		// const offsetX = this.area.x;
-		// const offsetY = this.area.y;
 		ctx.strokeStyle = 'green';
 		ctx.strokeRect(zone.x, zone.y, zone.width, zone.height);
 		ctx.strokeStyle = '#444444';
@@ -191,6 +216,14 @@ export default class LayerPanel {
 	}
 
 	draw(ctx, noGrid = false) {
+		for (const tile of this.getVisibleTiles()) {
+			const { img, sx, sy, dx, dy } = tile;
+			try {
+				ctx.drawImage(img, sx, sy, 16, 16, dx, dy, 16, 16);
+			} catch (error) {
+				throw error;
+			}
+		}
 		if (!noGrid) {
 			const grids = {};
 			// draw grid
@@ -201,17 +234,6 @@ export default class LayerPanel {
 				if (grids[key]) continue;
 				grids[key] = true;
 				this.drawGrid(ctx);
-			}
-		}
-
-		for (const tile of this.getVisibleTiles()) {
-			const { img, sx, sy, dx, dy } = tile;
-			try {
-				ctx.drawImage(img, sx, sy, 16, 16, dx, dy, 16, 16);
-			} catch (error) {
-				console.log(img);
-				console.log(tile);
-				throw error;
 			}
 		}
 	}
@@ -229,6 +251,7 @@ export default class LayerPanel {
 		return this.layers.map((layer) => {
 			return {
 				...layer,
+				active: false,
 				tiles: [...layer.tiles.values()].map((tile) => ({ ...tile, img: null })),
 			};
 		});
@@ -236,11 +259,10 @@ export default class LayerPanel {
 	async restore(layers) {
 		await imageStore.init();
 		this.layers = await Promise.all(
-			layers.map(async (layer) => {
+			layers.map(async (layer, index) => {
 				const tiles = await Promise.all(
 					layer.tiles.map(async (tile) => {
 						const asset = await imageStore.load(tile.imgId);
-						console.log({ asset });
 						return [
 							tile.key,
 							{
@@ -250,15 +272,25 @@ export default class LayerPanel {
 						];
 					}),
 				);
+				this.lastLayerId = Math.max(layer.id * 1, this.lastLayerId);
 				return {
 					...layer,
+					active: false,
 					tiles: new Map(tiles),
 				};
 			}),
 		);
 		if (this.layers.length === 0) {
 			this.addLayer();
+		} else {
+			this.layers[this.activeLayerIndex].active = true;
 		}
 		this.updateUI();
+	}
+	getActiveLayerOptions() {
+		return this.layers[this.activeLayerIndex].options;
+	}
+	setActiveLayerOptions(options) {
+		this.layers[this.activeLayerIndex].options = options;
 	}
 }

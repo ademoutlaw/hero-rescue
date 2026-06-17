@@ -33,7 +33,6 @@ export default class TilePalette {
 		await imageStore.init();
 
 		this.tilesets = imageStore.getTilesets();
-		console.log(this.tilesets);
 		await this.#loadTileset(this.tilesets[0].id);
 		this.updateUI();
 	}

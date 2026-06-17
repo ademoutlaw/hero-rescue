@@ -150,6 +150,14 @@ export class LayerPanel extends LitElement {
 			background-color: #1e1e1e;
 			border-color: #555555;
 		}
+		.panel-footer {
+			background: #1e1e1e;
+			height: 40px;
+			display: flex;
+			align-items: center;
+			justify-content: flex-end;
+			padding: 0 14px;
+		}
 	`;
 	static properties = {
 		controller: { type: Object },
@@ -179,34 +187,19 @@ export class LayerPanel extends LitElement {
 
 	render() {
 		const activeIndex = this.controller.activeLayerIndex;
+		const globalOptions = this.controller.globalOptions;
+		const activeOptions = this.controller.activeOptions;
 		return html`
 			<div class="panel-header">
 				<span class="panel-title">Layers ${this.controller.showBlocks}</span>
 
 				<div class="panel-actions">
-					<ui-checkbox
-						.checked="${this.controller.showBlocks}"
-						@checkbox-changed="${this.controller.toggleShowBlocks}"
-						label="Show Blocks"></ui-checkbox>
-					<!-- <div class="separator"></div> -->
+					<ui-group-checkboxes
+						.checkboxes="${globalOptions.checkboxes}"
+						.labels="${globalOptions.labels}"
+						.disabled="${globalOptions.disabled}"
+						@checkbox-changed="${this.controller.onGlobalOptionsChange}"></ui-group-checkboxes>
 
-					<button class="add-btn" title="Add New Layer" @click="${() => this._dispatchInteraction('remove', null)}">🗑️</button>
-					<button
-						class="add-btn"
-						title="Move Layer Up"
-						?disabled="${activeIndex === 0}"
-						style="opacity: ${activeIndex === 0 ? '0.2' : '1'};"
-						@click="${() => this._dispatchInteraction('move', null, -1)}">
-						⬆️
-					</button>
-					<button
-						class="add-btn"
-						title="Move Layer Down"
-						?disabled="${activeIndex === this.controller.layers.length - 1}"
-						style="opacity: ${activeIndex === this.controller.layers.length - 1 ? '0.2' : '1'};"
-						@click="${() => this._dispatchInteraction('move', null, 1)}">
-						⬇️
-					</button>
 					<div class="separator"></div>
 					<button class="add-btn" title="Add New Layer" @click="${() => this._dispatchInteraction('add', null)}">➕</button>
 				</div>
@@ -221,7 +214,6 @@ export class LayerPanel extends LitElement {
 							class="layer-item"
 							?active="${layer.active}"
 							@click="${() => this._dispatchInteraction('select', null, index)}">
-							
 							<input
 								class="layer-name-input"
 								.value="${layer.name}"
@@ -257,6 +249,34 @@ export class LayerPanel extends LitElement {
 						</div>
 					`,
 				)}
+			</div>
+			<div class="panel-footer">
+				<div class="panel-actions">
+					<ui-group-checkboxes
+						.checkboxes="${activeOptions.checkboxes}"
+						.labels="${activeOptions.labels}"
+						.disabled="${activeOptions.disabled}"
+						@checkbox-changed="${this.controller.onActiveOptionsChange}"></ui-group-checkboxes>
+					<div class="separator"></div>
+
+					<button class="add-btn" title="Add New Layer" @click="${() => this._dispatchInteraction('remove', null)}">🗑️</button>
+					<button
+						class="add-btn"
+						title="Move Layer Up"
+						?disabled="${activeIndex === 0}"
+						style="opacity: ${activeIndex === 0 ? '0.2' : '1'};"
+						@click="${() => this._dispatchInteraction('move', null, -1)}">
+						⬆️
+					</button>
+					<button
+						class="add-btn"
+						title="Move Layer Down"
+						?disabled="${activeIndex === this.controller.layers.length - 1}"
+						style="opacity: ${activeIndex === this.controller.layers.length - 1 ? '0.2' : '1'};"
+						@click="${() => this._dispatchInteraction('move', null, 1)}">
+						⬇️
+					</button>
+				</div>
 			</div>
 		`;
 	}

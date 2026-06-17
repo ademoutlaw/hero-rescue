@@ -10,4 +10,7 @@ export default class AssetsModel extends BaseModel {
 		this._addModel('tileMap', this.tileMap);
 		this._addModel('sprites', this.sprites);
 	}
+	drawTileMap(ctx) {
+		this.tileMap.drawLayers(ctx);
+	}
 }

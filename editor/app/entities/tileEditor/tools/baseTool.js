@@ -28,8 +28,10 @@ export default class BaseTool {
 	setOption(key, value) {}
 	onCanvasClick(payload) {}
 	setIsActiveByKey(key) {
-		console.log(this.key, key);
 		this.isActive = key === this.key;
+	}
+	contains(x, y) {
+		return this.toolbar.contains(x, y);
 	}
 	// onMouseDown(payload) {
 	// 	/* Draw active stamp data */

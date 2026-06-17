@@ -3,12 +3,6 @@ import { repeat } from 'https://esm.sh/lit/directives/repeat.js';
 import { live } from 'https://esm.sh/lit/directives/live.js';
 
 export class GroupCheckboxes extends LitElement {
-	static properties = {
-		checkboxes: { type: Object },
-		labels: { type: Object },
-		disabled: { type: Array },
-	};
-
 	static styles = css`
 		.inspector-group {
 			display: flex;
@@ -34,6 +28,13 @@ export class GroupCheckboxes extends LitElement {
 			color: white;
 		}
 	`;
+
+	static properties = {
+		checkboxes: { type: Object },
+		labels: { type: Object },
+		disabled: { type: Array },
+	};
+
 	constructor() {
 		super();
 		this.disabled = [];

@@ -1,4 +1,4 @@
-import { genId } from '../../utils/utils.js';
+import { boxContains, genId } from '../../utils/utils.js';
 
 export default class Block {
 	constructor() {
@@ -7,6 +7,7 @@ export default class Block {
 		this.y = 60;
 		this.width = 16;
 		this.height = 16;
+		this.isValid = true;
 	}
 	getData() {
 		return {
@@ -29,7 +30,19 @@ export default class Block {
 	}
 	update() {}
 	draw(ctx) {
-		ctx.fillStyle = 'red';
+		ctx.fillStyle = this.isValid ? 'green' : 'red';
 		ctx.fillRect(this.x, this.y, this.width, this.height);
+	}
+	contains(x, y) {
+		return boxContains(
+			{
+				x: this.x - 1,
+				y: this.y - 1,
+				width: this.width,
+				height: this.height,
+			},
+			x,
+			y,
+		);
 	}
 }

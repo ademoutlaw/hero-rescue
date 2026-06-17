@@ -142,6 +142,9 @@ export default class ManagerModel extends BaseModel {
 			model.onMainCanvasClick(payload);
 		}
 	}
+	drawTileMap() {
+		this.assetsEditor.drawTileMap(this.ctx);
+	}
 	drawBackground(grid = true) {
 		if (this.bakedImage) {
 			this.ctx.drawImage(this.bakedImage, 0, 0);
@@ -170,9 +173,7 @@ export default class ManagerModel extends BaseModel {
 			ctx.stroke();
 		}
 	}
-	drawTowerBlocks() {
-		this.config.drawTowerBlocks(this.ctx);
-	}
+
 	addStorageModel(modelName, model) {
 		this.store.register(modelName, model);
 	}

@@ -60,4 +60,7 @@ export default class EditorToolbar {
 		}
 		this.updateUI();
 	}
+	contains(x, y) {
+		return this.model.contains(x, y);
+	}
 }

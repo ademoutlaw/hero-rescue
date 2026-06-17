@@ -2,7 +2,7 @@ import { isValidUUID } from '../utils/utils.js';
 import { supabase } from './supabase.js';
 
 const models = new Map();
-
+const updateRequestes = [];
 async function update(modelName, store) {
 	const { data, error } = await supabase
 		.from('editor_store')
@@ -17,8 +17,25 @@ async function update(modelName, store) {
 		console.error(error);
 		return { store: null };
 	}
-	return data[0] || { store: null };
+	if (!data[0]?.store) {
+		return { store: null };
+	}
+	return { ...data[0], syncedAt: performance.now() };
 }
+async function updateAll() {
+	while (updateRequestes.length) {
+		const { modelName, requestedAt } = updateRequestes.pop();
+		const modelData = models.get(modelName);
+		if (modelData.syncedAt > requestedAt) continue;
+		const store = modelData.model.getDataToStorage();
+		const { store: newStore, updated_at } = await update(modelName, store);
+		if (newStore) {
+			modelData.syncedAt = performance.now();
+			modelData.model.setDataFromStorage(newStore);
+		}
+	}
+}
+
 async function select(modelName) {
 	const { data, error } = await supabase.from('editor_store').select().eq('model', modelName).order('created_at', { ascending: false });
 	console.log({ data, modelName });
@@ -28,7 +45,7 @@ async function select(modelName) {
 	}
 	return data[0] || { store: null };
 }
-
+let updateTimeout = null;
 export const modelStore = {
 	register(modelName, model) {
 		models.set(modelName, { model });
@@ -49,15 +66,12 @@ export const modelStore = {
 	},
 	sync(modelName) {
 		console.log('prestart sync', modelName);
-		const { model } = models.get(modelName);
-		(async () => {
-			console.log('start sync', modelName);
-			const store = model.getDataToStorage();
-			const { store: newStore } = await update(modelName, store);
-			console.log('end sync', modelName, newStore);
-			if (!newStore) return;
-			model.setDataFromStorage(newStore);
-		})();
+
+		updateRequestes.push({ modelName, requestedAt: performance.now() });
+		if (updateTimeout) {
+			clearTimeout(updateTimeout);
+		}
+		updateTimeout = setTimeout(updateAll, 2000);
 	},
 };
 

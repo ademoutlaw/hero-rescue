@@ -59,7 +59,6 @@ async function syncAsset(fileHandle, customName) {
 
 		// 6. AUTOMATIC MUTATION: Add item directly to your imagesList Map
 		// Key: The true server URL, Value: Object containing the metadata and element
-		console.log(row);
 		imagesList.set(row.id, {
 			id: row.id,
 			label: row.label,
@@ -201,6 +200,56 @@ function convertCanvasToFile(canvasElement, desiredFileName) {
 	});
 }
 
+const loadingImages = new Map();
+
+async function _loadImage(srcURL) {
+	// Instantiate an in-memory image node for canvas rendering
+	const img = new Image();
+	img.crossOrigin = 'anonymous'; // CRITICAL: Avoids CORS tainted canvas bugs
+	img.src = srcURL;
+
+	// Wrap image decoding in a promise so we know it's ready to paint
+	await new Promise((resolve) => {
+		img.onload = () => resolve();
+		img.onerror = () => {
+			console.warn(`Failed to preload image file from CDN: ${srcURL}`);
+			resolve(); // Resolve anyway to not block the whole application loop
+		};
+	});
+
+	const transparentCells = getTransparentCells(img, 16, 16);
+	return { img, transparentCells };
+}
+async function _init() {
+	try {
+		// 1. Query the explicit columns you need from your project_assets table
+		const { data: assetRows, error } = await supabase
+			.from('assets')
+			.select('id, src_url, label, created_at')
+			.order('created_at', { ascending: false }); // Newest uploads first
+
+		if (error) throw error;
+
+		// 3. Loop through rows and hydrate your application memory
+		assetRows.forEach((row) => {
+			// 4. Map Mutation: Store everything cleanly in your single source of truth
+			imagesList.set(row.id, {
+				id: row.id,
+				label: row.label,
+				srcURL: row.src_url,
+				timestamp: row.created_at, // The Supabase timestamp string
+				img: null,
+				synced: true,
+			});
+		});
+
+		console.log(`Synchronization complete. Loaded ${imagesList.size} images into memory.`);
+	} catch (err) {
+		console.error('Failed to load asset index table from Supabase:', err);
+		// throw err;
+	}
+}
+
 export const imageStore = {
 	/**
 	 * Gets an image from cache, or loads it if it doesn't exist yet
@@ -213,25 +262,13 @@ export const imageStore = {
 		}
 		const asset = imagesList.get(id);
 		if (asset.img) {
+			loadingImages.delete(id);
 			return { img: asset.img, transparentCells: asset.transparentCells };
 		}
-
-		// Instantiate an in-memory image node for canvas rendering
-		const img = new Image();
-		img.crossOrigin = 'anonymous'; // CRITICAL: Avoids CORS tainted canvas bugs
-		img.src = asset.srcURL;
-
-		// Wrap image decoding in a promise so we know it's ready to paint
-		await new Promise((resolve) => {
-			img.onload = () => resolve();
-			img.onerror = () => {
-				console.warn(`Failed to preload image file from CDN: ${row.src_url}`);
-				resolve(); // Resolve anyway to not block the whole application loop
-			};
-		});
-
-		const transparentCells = getTransparentCells(img, 16, 16);
-		console.log({ transparentCells });
+		if (!loadingImages.has(id)) {
+			loadingImages.set(id, _loadImage(asset.srcURL));
+		}
+		const { img, transparentCells } = await loadingImages.get(id);
 		asset.img = img;
 		asset.transparentCells = transparentCells;
 		return { img, transparentCells };
@@ -260,32 +297,9 @@ export const imageStore = {
 	},
 	async init() {
 		if (imagesList.size > 0) return;
-		try {
-			// 1. Query the explicit columns you need from your project_assets table
-			const { data: assetRows, error } = await supabase
-				.from('assets')
-				.select('id, src_url, label, created_at')
-				.order('created_at', { ascending: false }); // Newest uploads first
-
-			if (error) throw error;
-
-			// 3. Loop through rows and hydrate your application memory
-			assetRows.forEach((row) => {
-				// 4. Map Mutation: Store everything cleanly in your single source of truth
-				imagesList.set(row.id, {
-					id: row.id,
-					label: row.label,
-					srcURL: row.src_url,
-					timestamp: row.created_at, // The Supabase timestamp string
-					img: null,
-					synced: true,
-				});
-			});
-
-			console.log(`Synchronization complete. Loaded ${imagesList.size} images into memory.`);
-		} catch (err) {
-			console.error('Failed to load asset index table from Supabase:', err);
-			// throw err;
+		if (!loadingImages.has('init')) {
+			loadingImages.set('init', _init());
 		}
+		return loadingImages.get('init');
 	},
 };

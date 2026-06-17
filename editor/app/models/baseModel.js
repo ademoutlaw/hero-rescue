@@ -10,11 +10,10 @@ export default class BaseModel extends ProtectedObject {
 		this.editor = editor;
 		this.manager = manager;
 		this.isActive = false;
-		// this.store = editorStore;
-		// this.action = {
-		// 	type: 'type',
-		// 	name: 'name',
-		// };
+		this.action = {
+			type: 'type',
+			name: 'name',
+		};
 	}
 
 	get activeModels() {
@@ -62,6 +61,17 @@ export default class BaseModel extends ProtectedObject {
 	}
 	updateUI() {
 		this.editor.requestUpdate();
+	}
+	setAction(prop, value) {
+		this.action[prop] = value;
+		this.updateUI();
+	}
+	isAction(...args) {
+		const actions = Object.values(this.action);
+		for (let index = 0; index < args.length; index++) {
+			if (actions[index] !== args[index]) return false;
+		}
+		return true;
 	}
 	#enable(editor) {
 		if (!this.isActive) {

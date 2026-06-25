@@ -16,19 +16,20 @@ export class EditorToolbar extends LitElement {
 			display: flex;
 			flex-direction: column;
 			align-items: center;
-			width: 60px;
+			width: 40px;
 			height: 100%;
 			background-color: #2c2c2c;
 			border-right: 1px solid #1a1a1a;
 			box-sizing: border-box;
-			padding: 12px 0;
+			padding: 8px 0 !important;
+			flex-shrink: 0;
 		}
 
 		.tool-group {
 			display: flex;
 			flex-direction: column;
 			align-items: center;
-			gap: 10px;
+			gap: 6px;
 			width: 100%;
 		}
 
@@ -36,8 +37,8 @@ export class EditorToolbar extends LitElement {
 			display: flex;
 			align-items: center;
 			justify-content: center;
-			width: 40px;
-			height: 40px;
+			width: 30px;
+			height: 30px;
 			background-color: transparent;
 			color: white;
 			border: 1px solid transparent;
@@ -58,10 +59,10 @@ export class EditorToolbar extends LitElement {
 		}
 
 		.separator {
-			width: 32px;
+			width: 24px;
 			height: 1px;
 			background-color: #444;
-			margin: 14px 0;
+			margin: 10px 0;
 		}
 
 		.options-group {

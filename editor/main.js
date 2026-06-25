@@ -6,6 +6,7 @@ import './app/components/ui/group-checkboxes.js';
 import './app/components/ui/checkbox.js';
 import './app/components/ui/modal.js';
 import './app/components/ui/modal2.js';
+import './app/components/ui/tabs.js';
 import './app/components/header.js';
 import './app/components/config/block.js';
 import './app/components/config/connection.js';

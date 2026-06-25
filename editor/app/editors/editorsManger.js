@@ -17,7 +17,6 @@ export class EditorsManger extends BaseEditor {
 	constructor() {
 		super();
 		this.model = new ManagerModel(this);
-		this.model.enableByName('editor');
 		window.addEventListener('change-editor', (e) => {
 			this.model.enableByName(e.detail.editor);
 		});
@@ -26,7 +25,7 @@ export class EditorsManger extends BaseEditor {
 	render() {
 		return html`
 			<div class="manager-container">
-				<app-editor-assets ?hidden="${!this.model.isSelected('editor')}"></app-editor-assets>
+				<app-editor ?hidden="${!this.model.isSelected('editor')}"></app-editor>
 				<app-config ?hidden="${!this.model.isSelected('config')}"></app-config>
 				<app-config-crawler-editor ?hidden="${!this.model.isSelected('config.crawler')}"></app-config-crawler-editor>
 				<app-simulator-world-editor ?hidden="${!this.model.isSelected('world')}"></app-simulator-world-editor>

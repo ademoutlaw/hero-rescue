@@ -15,7 +15,6 @@ export class TilePalette extends LitElement {
 			gap: 14px;
 			background: #1e293b;
 			color: #f8fafc;
-			border-radius: 8px;
 			height: 100%;
 			width: 100%;
 			min-height: 0;
@@ -59,8 +58,7 @@ export class TilePalette extends LitElement {
 		.palette-scroll-viewport {
 			max-height: 100%;
 			max-width: 100%;
-			overflow: auto;
-			border-radius: 6px;
+			overflow: scroll;
 			background: #0f172a;
 			padding: 0px;
 			box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.4);

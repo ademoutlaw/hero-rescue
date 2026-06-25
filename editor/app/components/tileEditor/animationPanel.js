@@ -7,7 +7,7 @@ export class AnimationPanel extends LitElement {
 			display: flex;
 			flex-direction: column;
 			width: 100%;
-			height: 130px;
+			height: 135px;
 			background-color: #252526;
 			color: #cccccc;
 			font-family: sans-serif;
@@ -55,25 +55,23 @@ export class AnimationPanel extends LitElement {
 			margin: 0 14px;
 		}
 		.layer-list {
-			display: flex;
-			flex-direction: column;
-			gap: 0;
-			padding: 0;
-			overflow-y: auto;
-			flex-grow: 1;
-			min-height: 0;
-			border-bottom: 3px solid blue;
+			padding: 6px;
 		}
 
 		.layer-item {
 			display: flex;
 			align-items: center;
 			padding: 4px 6px;
-			background-color: #2d2d2d;
-			border: 1px solid transparent;
+			background-color: rgb(55 55 61);
+			border-width: 1px;
+			border-style: solid;
+			border-color: transparent transparent #6f6f6f;
+			border-image: initial;
 			gap: 4px;
-			cursor: pointer;
-			border-bottom: 1px solid white;
+			color: #fff;
+		}
+		.layer-item:last-of-type {
+			border: none;
 		}
 
 		.layer-item:hover {
@@ -210,7 +208,7 @@ export class AnimationPanel extends LitElement {
 		const selectedEntity = this.controller.selectedEntity;
 		const entities = this.controller.entitiesNames;
 		return html`
-			<div class="layer-item" active>
+			<div class="layer-item">
 				<span>Entity : </span>
 				<select @change="${(e) => this._handleChange('entity', e)}">
 					${entities.map((name) => html`<option value="${name}" ?selected="${selectedEntity.name === name}">${name}</option>`)}

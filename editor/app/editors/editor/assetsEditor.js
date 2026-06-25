@@ -14,17 +14,13 @@ export class AssetsEditor extends BaseEditor {
 		}
 		return html`
 			<div class="tower-editor">
-				<div>
-					<ui-button @click="${() => this.model.enableSubByName('tileMap')}">Tile Map</ui-button>
-					<ui-button @click="${() => this.model.enableSubByName('sprites')}">Sprites</ui-button>
-				</div>
-
-				<app-editor-tile-map ?hidden="${!this.model.isSelected('tileMap')}"></app-editor-tile-map>
-				<app-editor-sprites ?hidden="${!this.model.isSelected('sprites')}"></app-editor-sprites>
+				<ui-tabs .model="${this.model}">
+					<app-editor-tile-map ?hidden="${!this.model.isSelected('tileMap')}"></app-editor-tile-map>
+					<app-editor-sprites ?hidden="${!this.model.isSelected('sprites')}"></app-editor-sprites>
+				</ui-tabs>
 			</div>
 		`;
 	}
 }
 
-// Register the custom HTML tag <tile-picker></tile-picker>
-customElements.define('app-editor-assets', AssetsEditor);
+customElements.define('app-editor', AssetsEditor);

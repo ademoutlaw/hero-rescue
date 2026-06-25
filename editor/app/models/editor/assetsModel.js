@@ -7,6 +7,10 @@ export default class AssetsModel extends BaseModel {
 		super(editor, manager);
 		this.tileMap = new TileMapModel(editor, this);
 		this.sprites = new SpritesModel(editor, this);
+		this.tabs = [
+			{ key: 'tileMap', name: 'Tile Map' },
+			{ key: 'sprites', name: 'Sprites' },
+		];
 		this._addModel('tileMap', this.tileMap);
 		this._addModel('sprites', this.sprites);
 	}

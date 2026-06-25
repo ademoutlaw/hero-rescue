@@ -68,8 +68,7 @@ h2 {
 
 .control-panel {
 	background-color: #1c1c1c;
-	/* padding: 0 4px; */
-	width: 600px;
+	width: 500px;
 	height: 100%;
 	border-left: #efefef 1px solid;
 	flex-shrink: 0;

@@ -3,7 +3,23 @@ import { Base } from './base.js';
 
 export class AppHeader extends Base {
 	// 1. Define component styles (Lit uses Shadow DOM, so these styles won't leak out!)
-	// static styles = css``;
+	static styles = [
+		...super.styles,
+		css`
+			button {
+				cursor: pointer;
+				background: black;
+				color: white;
+				border: 1px solid #ffffff70;
+				padding: 5px;
+				border-radius: 5px;
+			}
+			button.active {
+				background: white;
+				color: black;
+			}
+		`,
+	];
 
 	// 2. Define reactive properties
 	static properties = {
@@ -19,7 +35,7 @@ export class AppHeader extends Base {
 			['Crawler', 'config.crawler'],
 			['Simulator', 'world.crawler'],
 		];
-		this.defaultEditor = 'world'; // Default selection
+		setTimeout(() => this._selectEditor('editor'), 1000);
 	}
 
 	// 3. Handle selection and dispatch a custom browser event
